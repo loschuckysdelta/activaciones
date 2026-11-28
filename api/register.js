@@ -3,20 +3,14 @@ import { requireAdmin } from "../lib/auth.js";
 
 export default async function handler(req, res) {
   if (!requireAdmin(req, res)) return;
-
   if (req.method !== "POST") {
     return res.status(405).json({ success: false, message: "Método no permitido" });
   }
-
   try {
     const telegramId = String(req.body?.telegramId || "").trim();
-    const username = String(req.body?.username || "").trim();
-
+    const username = String(req.body?.username || "").trim().replace(/^@/, "");
     if (!telegramId) {
-      return res.status(400).json({
-        success: false,
-        message: "telegramId es obligatorio"
-      });
+      return res.status(400).json({ success: false, message: "telegramId es obligatorio" });
     }
 
     const db = await getDb();
@@ -49,15 +43,13 @@ export default async function handler(req, res) {
       user: {
         telegramId: user.telegramId,
         username: user.username || "",
-        credits: user.credits || 0,
-        days: user.days || 0
+        credits: Number(user.credits) || 0,
+        days: Number(user.days) || 0,
+        createdAt: user.createdAt || now
       }
     });
   } catch (error) {
-    console.error(error);
-    return res.status(500).json({
-      success: false,
-      message: "Error interno del servidor"
-    });
+    console.error("[register]", error);
+    return res.status(500).json({ success: false, message: "Error interno del servidor" });
   }
 }

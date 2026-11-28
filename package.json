@@ -1,6 +1,6 @@
 {
-  "name": "telegram-mongo-vercel-panel",
-  "version": "1.0.0",
+  "name": "loschuckys-panel-activaciones",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "scripts": {

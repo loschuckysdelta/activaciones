@@ -3,11 +3,9 @@ import { requireAdmin } from "../lib/auth.js";
 
 export default async function handler(req, res) {
   if (!requireAdmin(req, res)) return;
-
   if (req.method !== "POST") {
     return res.status(405).json({ success: false, message: "Método no permitido" });
   }
-
   try {
     const telegramId = String(req.body?.telegramId || "").trim();
     const amount = Number(req.body?.amount);
@@ -15,7 +13,6 @@ export default async function handler(req, res) {
     if (!telegramId) {
       return res.status(400).json({ success: false, message: "telegramId es obligatorio" });
     }
-
     if (!Number.isFinite(amount) || !Number.isInteger(amount) || amount <= 0) {
       return res.status(400).json({ success: false, message: "amount debe ser un entero mayor que 0" });
     }
@@ -24,7 +21,6 @@ export default async function handler(req, res) {
     const users = db.collection("users");
     const now = new Date();
 
-    // No incluimos credits en $setOnInsert porque también se modifica con $inc.
     await users.updateOne(
       { telegramId },
       {
@@ -32,6 +28,7 @@ export default async function handler(req, res) {
           telegramId,
           username: "",
           days: 0,
+          daysExpiresAt: null,
           createdAt: now
         },
         $inc: { credits: amount },

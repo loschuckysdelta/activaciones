@@ -2,737 +2,1577 @@
 <html lang="es" data-theme="dark">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0b0c15">
-  <meta name="description" content="Panel de administración de usuarios, créditos, suscripciones y APIs de Telegram.">
-  <title>Panel de control | LosChuckys</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LOS CHUCKYS · Panel de Activaciones</title>
   <style>
     :root {
-      color-scheme: dark;
-      --bg: #080a12;
-      --sidebar-bg: #0c0e19;
-      --surface: #121524;
-      --surface-raised: #191c2e;
-      --surface-inner: #0c1020;
-      --surface-hover: #20233a;
-      --stroke: #292c40;
-      --stroke-light: #363a55;
-      --text: #f5f5fb;
-      --muted: #a0a4bb;
-      --soft: #72778e;
-      --primary: #790699;
-      --primary-bright: #ba60ed;
-      --primary-tint: rgba(174, 80, 219, .13);
-      --primary-stroke: rgba(194, 107, 244, .28);
-      --positive: #5dd2a1;
-      --positive-tint: rgba(93, 210, 161, .11);
-      --warning: #f3bb70;
-      --warning-tint: rgba(243, 187, 112, .1);
-      --shadow: 0 14px 34px rgba(1, 3, 13, .17);
-      --header-shadow: 0 12px 40px rgba(0,0,0,.1);
+      --bg: #121212;
+      --topbar: #262626;
+      --surface: #18181b;
+      --surface-alt: #1e1e23;
+      --surface-hover: #25252c;
+      --input-bg: #141418;
+      --border: #2e2e36;
+      --border-strong: #3e3e48;
+      --text: #f4f4f6;
+      --text-muted: #9ca3af;
+      --text-soft: #6b7280;
+      --purple: #7c3aed;
+      --purple-hover: #6d28d9;
+      --purple-tint: rgba(124, 58, 237, 0.16);
+      --purple-border: rgba(139, 92, 246, 0.45);
+      --orange: #ea580c;
+      --red: #dc2626;
+      --green: #16a34a;
+      --blue: #2563eb;
+      --row-alt: #151519;
     }
+
     html[data-theme="light"] {
-      color-scheme: light;
-      --bg: #f5f4f9;
-      --sidebar-bg: #ffffff;
+      --bg: #f3f4f6;
+      --topbar: #ffffff;
       --surface: #ffffff;
-      --surface-raised: #f6f4fb;
-      --surface-inner: #f9f8fc;
-      --surface-hover: #f0eafa;
-      --stroke: #e5e1ec;
-      --stroke-light: #d5cfdf;
-      --text: #201c2e;
-      --muted: #646078;
-      --soft: #888397;
-      --primary-bright: #790699;
-      --primary-tint: rgba(121, 6, 153, .07);
-      --primary-stroke: rgba(121, 6, 153, .2);
-      --positive: #13845a;
-      --positive-tint: rgba(19, 132, 90, .08);
-      --warning: #a86616;
-      --warning-tint: rgba(168, 102, 22, .08);
-      --shadow: 0 12px 34px rgba(44, 22, 68, .035);
-      --header-shadow: 0 12px 40px rgba(55, 34, 74, .04);
+      --surface-alt: #f9fafb;
+      --surface-hover: #f1f5f9;
+      --input-bg: #ffffff;
+      --border: #d1d5db;
+      --border-strong: #9ca3af;
+      --text: #111827;
+      --text-muted: #4b5563;
+      --text-soft: #6b7280;
+      --purple: #6d28d9;
+      --purple-hover: #5b21b6;
+      --purple-tint: rgba(109, 40, 217, 0.1);
+      --purple-border: rgba(109, 40, 217, 0.35);
+      --row-alt: #f8fafc;
     }
-    *, *::before, *::after { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      margin: 0;
-      min-height: 100vh;
       background: var(--bg);
       color: var(--text);
-      font-family: 'Plus Jakarta Sans', Inter, 'Segoe UI', Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 13px;
+      line-height: 1.4;
+      min-height: 100vh;
+    }
+
+    /* TOPBAR */
+    .topbar {
+      background: var(--topbar);
+      border-bottom: 1px solid var(--border);
+      padding: 0 18px;
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      padding: 6px 0;
+    }
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      color: #a855f7;
+    }
+    .brand-title {
+      font-weight: 800;
       font-size: 14px;
-      -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      line-height: 1.1;
     }
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      background: radial-gradient(circle at 76% -10%, rgba(121,6,153,.085), transparent 35%);
-      z-index: -1;
-      pointer-events: none;
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: block;
     }
-    button, input, select, textarea { font: inherit; }
-    button { cursor: pointer; }
-    button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
-    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
-      outline: 2px solid var(--primary-bright); outline-offset: 3px;
+
+    .nav-menu {
+      display: flex;
+      align-items: center;
+      gap: 4px;
     }
-    ::selection { background: #790699; color: white; }
-    .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
-    .ico { width: 19px; height: 19px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-    .app { display: grid; grid-template-columns: 266px minmax(0,1fr); min-height: 100vh; }
-    .sidebar {
-      position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column;
-      padding: 27px 17px 18px; border-right: 1px solid var(--stroke);
-      background: var(--sidebar-bg); z-index: 30; overflow-y: auto;
+    .nav-link {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      padding: 8px 13px;
+      border-radius: 5px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background 0.15s, color 0.15s;
     }
-    .brand { display: flex; align-items: center; gap: 11px; padding: 0 9px 32px; text-decoration: none; color: var(--text); }
-    .brand-logo { width: 45px; height: 45px; border-radius: 14px; background: var(--primary-tint); border: 1px solid var(--primary-stroke); display: grid; place-items: center; overflow: hidden; flex: 0 0 auto; }
-    .brand-logo { position: relative; background: linear-gradient(135deg, #790699, #b94de9); color: #fff; }
-    .brand-fallback { position: absolute; inset: 0; display: grid; place-items: center; font-size: 13px; font-weight: 800; letter-spacing: -.5px; }
-    .brand-logo img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: cover; }
-    .brand-name { display: block; font-size: 15px; font-weight: 800; letter-spacing: -.45px; line-height: 1.4; }
-    .brand-name span { color: var(--primary-bright); }
-    .brand-sub { display: block; font-size: 11px; font-weight: 500; color: var(--muted); margin-top: 3px; }
-    .nav-heading { text-transform: uppercase; letter-spacing: .15em; color: var(--soft); font-size: 10px; font-weight: 800; padding: 0 14px; margin-bottom: 13px; }
-    .nav { display: flex; flex-direction: column; gap: 5px; }
-    .nav-btn {
-      width: 100%; border: 1px solid transparent; background: transparent; color: var(--muted);
-      text-align: left; display: flex; align-items: center; gap: 13px; border-radius: 13px;
-      padding: 13px 14px; min-height: 48px; font-weight: 700;
-      transition: background .18s ease, color .18s ease, border-color .18s ease;
+    .nav-link:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.05);
     }
-    .nav-btn:hover { color: var(--text); background: var(--surface-hover); }
-    .nav-btn.active { color: var(--primary-bright); background: var(--primary-tint); border-color: var(--primary-stroke); }
-    .nav-btn.active .ico { stroke-width: 2.1; }
-    .nav-btn .nav-arrow { margin-left: auto; opacity: 0; width: 15px; height: 15px; }
-    .nav-btn.active .nav-arrow { opacity: .9; }
-    .sidebar-bottom { margin-top: auto; padding-top: 25px; }
-    .connection-card { display: flex; gap: 11px; padding: 14px; background: var(--surface); border: 1px solid var(--stroke); border-radius: 15px; }
-    .connection-dot { flex: 0 0 auto; margin-top: 5px; width: 9px; height: 9px; border-radius: 50%; background: var(--soft); box-shadow: 0 0 0 4px var(--surface-raised); }
-    .connection-card[data-state="online"] .connection-dot { background: #4bce93; box-shadow: 0 0 0 4px rgba(75,206,147,.12); }
-    .connection-card[data-state="offline"] .connection-dot { background: #f38e8e; box-shadow: 0 0 0 4px rgba(243,142,142,.1); }
-    .connection-title { font-weight: 750; font-size: 12px; line-height: 1.5; }
-    .connection-desc { color: var(--muted); font-size: 11px; margin-top: 3px; line-height: 1.5; }
-    .sidebar-footnote { padding: 17px 12px 0; color: var(--soft); font-size: 11px; }
-    .sidebar-backdrop { display: none; }
-    .main { width: 100%; min-width: 0; max-width: 1720px; margin: 0 auto; padding: 32px clamp(20px, 3.2vw, 56px) 28px; }
-    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 24px; border-bottom: 1px solid var(--stroke); margin-bottom: 29px; }
-    .topbar-title { min-width: 0; }
-    .eyebrow { text-transform: uppercase; letter-spacing: .14em; font-size: 10px; font-weight: 800; color: var(--primary-bright); margin-bottom: 8px; }
-    .topbar h1 { margin: 0; font-size: clamp(24px, 2.3vw, 31px); line-height: 1.25; letter-spacing: -.95px; font-weight: 800; }
-    .sub { color: var(--muted); font-size: 12px; line-height: 1.7; }
-    .topbar .sub { margin-top: 6px; font-size: 12px; }
-    .top-actions { display: flex; gap: 11px; align-items: center; flex-shrink: 0; }
-    .top-date { color: var(--muted); font-size: 11px; font-weight: 650; white-space: nowrap; }
-    .icon-button { width: 41px; height: 41px; display: grid; place-items: center; padding: 0; border: 1px solid var(--stroke); border-radius: 12px; background: var(--surface); color: var(--text); transition: border-color .18s, background .18s; }
-    .icon-button:hover { background: var(--surface-raised); border-color: var(--primary-stroke); }
-    .menu-toggle { display: none; }
-    .banner {
-      border: 1px solid var(--primary-stroke); border-radius: 20px;
-      background: linear-gradient(110deg, rgba(121, 6, 153, .19), rgba(121, 6, 153, .05) 52%, var(--surface) 100%);
-      display: flex; justify-content: space-between; gap: 20px; align-items: center;
-      padding: clamp(20px, 2.5vw, 29px); margin-bottom: 23px; position: relative; overflow: hidden;
+    html[data-theme="light"] .nav-link:hover {
+      background: rgba(0, 0, 0, 0.05);
     }
-    .banner::after { content: ""; position: absolute; right: -60px; top: -75px; height: 230px; width: 230px; border: 1px solid rgba(188,96,237,.14); border-radius: 50%; box-shadow: 0 0 0 35px rgba(188,96,237,.035), 0 0 0 80px rgba(188,96,237,.02); pointer-events: none; }
-    .banner-copy { position: relative; z-index: 1; }
-    .banner-kicker { text-transform: uppercase; font-size: 10px; letter-spacing: .15em; font-weight: 800; color: var(--primary-bright); margin-bottom: 9px; }
-    .banner h2 { margin: 0 0 8px; font-size: clamp(18px, 2.1vw, 24px); font-weight: 800; letter-spacing: -.6px; }
-    .banner p { color: var(--muted); font-size: 12px; max-width: 570px; line-height: 1.7; margin: 0; }
-    .banner-tag { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 9px; background: var(--surface); color: var(--text); border: 1px solid var(--stroke); border-radius: 999px; padding: 11px 14px; font-weight: 750; font-size: 11px; position: relative; z-index: 1; }
-    .banner-tag .ico { width: 16px; height: 16px; color: var(--primary-bright); }
-    .stats { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 15px; margin-bottom: 23px; }
-    .stat { background: var(--surface); border: 1px solid var(--stroke); border-radius: 18px; padding: clamp(17px, 1.8vw, 23px); box-shadow: var(--shadow); min-width: 0; }
-    .stat-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 19px; }
-    .stat-icon { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--primary-tint); color: var(--primary-bright); }
-    .stat-icon .ico { width: 21px; height: 21px; }
-    .stat:nth-child(2) .stat-icon { background: var(--positive-tint); color: var(--positive); }
-    .stat:nth-child(3) .stat-icon { background: var(--warning-tint); color: var(--warning); }
-    .stat:nth-child(4) .stat-icon { background: rgba(90,159,236,.11); color: #86b6fa; }
-    .stat-corner { color: var(--soft); font-size: 11px; font-weight: 700; }
-    .stat .label { color: var(--muted); font-size: 12px; font-weight: 650; }
-    .stat .value { font-weight: 800; font-size: clamp(25px, 2.6vw, 33px); letter-spacing: -1px; margin-top: 7px; line-height: 1.25; overflow-wrap: anywhere; }
-    .grid2 { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); gap: 18px; align-items: stretch; }
-    .card { min-width: 0; border: 1px solid var(--stroke); border-radius: 19px; background: var(--surface); box-shadow: var(--shadow); padding: clamp(17px, 2vw, 23px); margin-bottom: 19px; }
-    .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 21px; }
-    .card-heading { display: flex; gap: 11px; align-items: flex-start; min-width: 0; }
-    .card-heading-icon { background: var(--primary-tint); color: var(--primary-bright); border-radius: 12px; width: 37px; height: 37px; display: grid; place-items: center; flex: 0 0 auto; }
-    .card h2 { margin: 1px 0 4px; font-size: 16px; line-height: 1.45; letter-spacing: -.4px; font-weight: 800; }
-    .card .sub { font-size: 11px; }
-    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    .field { display: flex; flex-direction: column; min-width: 0; gap: 7px; }
-    .field-label { font-weight: 700; font-size: 11px; color: var(--muted); }
-    input, select, textarea {
-      display: block; width: 100%; min-width: 0; border: 1px solid var(--stroke); background: var(--surface-inner);
-      border-radius: 11px; color: var(--text); padding: 12px 13px; outline: none;
-      transition: border-color .18s ease, box-shadow .18s ease; font-size: 13px;
+    .nav-link.active {
+      background: var(--purple);
+      color: #ffffff;
+      border-color: var(--purple-border);
     }
-    input, select { min-height: 44px; }
-    input::placeholder, textarea::placeholder { color: var(--soft); }
-    input:hover, select:hover, textarea:hover { border-color: var(--stroke-light); }
-    input:focus, select:focus, textarea:focus { border-color: var(--primary-bright); box-shadow: 0 0 0 3px var(--primary-tint); outline: none; }
-    select option { background: var(--surface); color: var(--text); }
-    .form-actions { margin-top: 13px; }
-    .btn { display: inline-flex; justify-content: center; align-items: center; gap: 8px; min-height: 43px; border: 1px solid var(--stroke-light); border-radius: 11px; padding: 11px 15px; color: var(--text); background: var(--surface-raised); font-size: 12px; font-weight: 800; line-height: 1.2; transition: transform .16s ease, filter .16s ease, background .16s ease; }
-    .btn:hover { transform: translateY(-1px); filter: brightness(1.06); }
-    .btn:active { transform: translateY(0); }
-    .btn .ico { width: 16px; height: 16px; }
-    .btn.blue, .btn.green, .btn.orange, .btn.violet { border-color: #790699; color: #fff; background: linear-gradient(135deg,#790699,#a53dc1); }
-    .btn.red { border-color: #ad425b; background: linear-gradient(135deg,#c34f69,#ab3652); color: white; }
-    .btn.secondary { background: var(--surface-raised); color: var(--text); border-color: var(--stroke-light); }
-    .btn.wide { width: 100%; }
-    .user-info { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 9px; margin-top: 18px; }
-    .info { padding: 12px 10px; background: var(--surface-inner); border: 1px solid var(--stroke); border-radius: 11px; min-width: 0; }
-    .info span { display: block; font-size: 10px; font-weight: 700; color: var(--soft); margin-bottom: 8px; }
-    .info b { font-size: clamp(12px,1.35vw,17px); font-weight: 800; display: block; word-break: break-word; }
-    .quick-tabs { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); background: var(--surface-inner); border: 1px solid var(--stroke); border-radius: 12px; padding: 4px; gap: 4px; margin-bottom: 19px; }
-    .quick-tab { padding: 11px 5px; border-radius: 9px; border: 1px solid transparent; color: var(--muted); background: transparent; font-size: 11px; font-weight: 750; transition: background .18s; }
-    .quick-tab:hover { color: var(--text); }
-    .quick-tab.active { background: var(--primary-tint); border-color: var(--primary-stroke); color: var(--primary-bright); }
-    .shortcut-label { display: block; font-size: 11px; margin: 17px 0 10px; color: var(--muted); font-weight: 700; }
-    .shortcut-row { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; }
-    .shortcut-row button { min-height: 39px; padding: 8px 4px; border: 1px solid var(--stroke); color: var(--muted); background: var(--surface-inner); font-weight: 750; border-radius: 10px; font-size: 11px; transition: .18s ease; }
-    .shortcut-row button:hover { border-color: var(--primary-bright); color: var(--primary-bright); background: var(--primary-tint); }
-    .section-heading { margin-bottom: 19px; }
-    .section-heading h2 { margin-bottom: 5px; }
-    .toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 19px; }
-    .toolbar .card-heading { align-items: center; }
-    .toolbar h2 { margin-bottom: 0; }
-    .table-wrap { border: 1px solid var(--stroke); border-radius: 13px; overflow: auto; background: var(--surface-inner); }
-    table { width: 100%; border-collapse: collapse; min-width: 570px; }
-    th, td { padding: 15px 17px; text-align: left; border-bottom: 1px solid var(--stroke); vertical-align: middle; }
-    th { color: var(--soft); font-weight: 800; font-size: 10px; letter-spacing: .11em; text-transform: uppercase; background: var(--surface-raised); }
-    td { color: var(--text); font-weight: 600; font-size: 12px; overflow-wrap: anywhere; }
-    tbody tr:last-child td { border-bottom: 0; }
-    tbody tr:hover { background: var(--surface-hover); }
-    .click-user { cursor: pointer; }
-    .badge { display: inline-flex; align-items: center; padding: 6px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; border: 1px solid transparent; }
-    .badge.green { color: var(--positive); background: var(--positive-tint); border-color: rgba(93,210,161,.2); }
-    .badge.orange { color: var(--warning); background: var(--warning-tint); border-color: rgba(243,187,112,.2); }
-    .badge.method-get { background: var(--positive-tint); color: var(--positive); border-color: rgba(93,210,161,.19); }
-    .badge.method-post { background: var(--primary-tint); color: var(--primary-bright); border-color: var(--primary-stroke); }
-    .empty-row { text-align: center; color: var(--muted); padding: 32px 16px; }
-    .view { display: none; animation: view-in .22s ease both; }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 0;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+    }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #6b7280;
+    }
+    .status-pill.online .status-dot { background: #22c55e; }
+    .status-pill.offline .status-dot { background: #ef4444; }
+
+    .top-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .top-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-hover);
+    }
+
+    /* CONTAINER */
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 18px;
+    }
+
+    .view { display: none; }
     .view.active { display: block; }
-    @keyframes view-in { from { opacity: .4; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
-    .api-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 11px; }
-    .api-item { border: 1px solid var(--stroke); background: var(--surface-inner); border-radius: 12px; padding: 15px; min-width: 0; transition: border-color .16s; }
-    .api-item:hover { border-color: var(--primary-stroke); }
-    .api-route { display: flex; align-items: center; gap: 9px; min-width: 0; }
-    .api-route code { font: 600 12px/1.6 ui-monospace,Consolas,monospace; overflow-wrap: anywhere; color: var(--text); }
-    .api-item .sub { margin-top: 9px; }
-    .api-tester { display: grid; grid-template-columns: 235px minmax(0,1fr); gap: 18px; align-items: start; }
-    .endpoint-list { display: grid; gap: 7px; }
-    .endpoint-btn { color: var(--muted); background: var(--surface-inner); text-align: left; padding: 12px; border-radius: 10px; border: 1px solid var(--stroke); font: 700 11px/1.6 ui-monospace,Consolas,monospace; transition: .18s ease; }
-    .endpoint-btn:hover { border-color: var(--stroke-light); color: var(--text); }
-    .endpoint-btn.active { border-color: var(--primary-stroke); background: var(--primary-tint); color: var(--primary-bright); }
-    .tester-content { min-width: 0; }
-    .endpoint-meta { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; margin-bottom: 13px; }
-    .endpoint-meta code { color: var(--text); font: 700 12px/1.5 ui-monospace,Consolas,monospace; overflow-wrap: anywhere; }
-    .tester-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 12px; }
-    .tester-grid .field-label { margin-bottom: 7px; display: block; }
-    textarea { min-height: 210px; resize: vertical; font: 12px/1.6 ui-monospace,Consolas,monospace; }
-    .response-box { min-height: 210px; padding: 13px; border: 1px solid var(--stroke); border-radius: 11px; background: var(--surface-inner); color: var(--text); overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.6 ui-monospace,Consolas,monospace; }
-    .msg { display: none; position: fixed; right: 24px; bottom: max(24px, env(safe-area-inset-bottom)); max-width: min(420px,calc(100vw - 32px)); border: 1px solid var(--stroke); background: var(--surface-raised); color: var(--text); box-shadow: 0 20px 50px rgba(0,0,0,.25); border-radius: 13px; padding: 15px 17px; z-index: 90; font-weight: 700; font-size: 12px; line-height: 1.6; }
-    .msg.ok { display: block; border-left: 4px solid var(--positive); }
-    .msg.err { display: block; border-left: 4px solid #e77d91; }
-    .hint { display: flex; gap: 10px; color: var(--muted); background: var(--surface-inner); border: 1px solid var(--stroke); border-radius: 11px; padding: 14px; font-size: 11px; line-height: 1.7; }
-    .hint .ico { color: var(--primary-bright); width: 18px; height: 18px; margin-top: 2px; }
-    .footer { margin-top: 20px; padding-top: 19px; border-top: 1px solid var(--stroke); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; color: var(--soft); font-size: 11px; }
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: var(--stroke-light); border-radius: 20px; }
-    @media (min-width: 1540px) { .main { padding-left: 58px; padding-right: 58px; } }
-    @media (max-width: 1280px) {
-      .stats { grid-template-columns: repeat(2,minmax(0,1fr)); }
-      .grid2 { grid-template-columns: 1fr; }
-      .user-info { grid-template-columns: repeat(4,minmax(0,1fr)); }
-      .api-tester { grid-template-columns: 210px minmax(0,1fr); }
+
+    /* SECTION HEADER & TOOLBAR */
+    .section-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .section-heading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-heading svg {
+      color: #a855f7;
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+    .section-heading h1 {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .section-heading p {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ctrl-input, .ctrl-select {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 5px;
+      font-size: 12px;
+      height: 32px;
+      outline: none;
+    }
+    .ctrl-input { min-width: 210px; }
+    .ctrl-input:focus, .ctrl-select:focus {
+      border-color: #a855f7;
+    }
+    .btn {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0 11px;
+      height: 32px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+    .btn-primary {
+      background: var(--purple);
+      border-color: var(--purple);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--purple-hover); }
+
+    /* TABLE WRAPPER */
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    thead th {
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      user-select: none;
+    }
+    thead th.sortable { cursor: pointer; }
+    thead th.sortable:hover { color: var(--text); }
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+    }
+    tbody tr:nth-child(even) {
+      background: var(--row-alt);
+    }
+    tbody tr:hover {
+      background: var(--surface-hover);
+    }
+    tbody tr:last-child {
+      border-bottom: none;
+    }
+    tbody td {
+      padding: 8px 12px;
+      font-size: 12.5px;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+
+    /* ACTION BUTTONS IN ROW */
+    .act-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .act-btn {
+      width: 24px;
+      height: 24px;
+      border: none;
+      border-radius: 4px;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .act-btn:hover { filter: brightness(1.12); }
+    .act-edit { background: var(--orange); }
+    .act-minus { background: var(--red); }
+    .act-plus { background: var(--green); }
+
+    /* BADGES & PILLS */
+    .pill-days {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 4px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--purple-tint);
+      color: #c084fc;
+      border: 1px solid var(--purple-border);
+    }
+    html[data-theme="light"] .pill-days { color: #6d28d9; }
+
+    .pill-credits {
+      display: inline-block;
+      min-width: 34px;
+      text-align: center;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+
+    .badge-status {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .status-activo {
+      background: rgba(22, 163, 74, 0.16);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+    html[data-theme="light"] .status-activo { color: #15803d; }
+    .status-vencido {
+      background: rgba(220, 38, 38, 0.16);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+    html[data-theme="light"] .status-vencido { color: #b91c1c; }
+
+    /* PRODUCT TAGS */
+    .prod-tags {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .prod-tag {
+      padding: 2px 7px;
+      border-radius: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: 0.2px;
+    }
+    .tag-orange { background: #ea580c; }
+    .tag-green { background: #16a34a; }
+    .tag-purple { background: #7c3aed; }
+    .tag-blue { background: #2563eb; }
+    .tag-slate { background: #475569; }
+
+    /* TABLE FOOTER / PAGINATION */
+    .table-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      background: var(--surface-alt);
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .pagination {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .page-btn {
+      min-width: 28px;
+      height: 28px;
+      padding: 0 7px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .page-btn:hover:not(:disabled) {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+    }
+    .page-btn.active {
+      background: var(--purple);
+      border-color: var(--purple);
+      color: #ffffff;
+    }
+    .page-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* APIs SECTION */
+    .api-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
     }
     @media (max-width: 960px) {
-      .app { grid-template-columns: minmax(0,1fr); }
-      .sidebar { position: fixed; left: 0; top: 0; bottom: 0; height: 100dvh; width: min(295px, 84vw); transform: translateX(-103%); transition: transform .22s ease; box-shadow: 20px 0 60px rgba(0,0,0,.15); }
-      body.menu-open .sidebar { transform: translateX(0); }
-      .sidebar-backdrop { position: fixed; inset: 0; background: rgba(3,5,15,.65); z-index: 25; }
-      body.menu-open .sidebar-backdrop { display: block; }
-      body.menu-open { overflow: hidden; }
-      .main { padding: 22px clamp(16px, 4vw, 32px) 30px; }
-      .menu-toggle { display: grid; }
-      .topbar-title { margin-right: auto; }
-      .topbar { gap: 11px; }
-      .api-tester { grid-template-columns: 235px minmax(0,1fr); }
+      .api-layout { grid-template-columns: 1fr; }
     }
-    @media (max-width: 720px) {
-      .stats { gap: 10px; }
-      .stat { padding: 16px; }
-      .grid2 { gap: 0; }
-      .form-grid { grid-template-columns: 1fr; }
-      .form-actions { grid-template-columns: repeat(2,minmax(0,1fr)); }
-      .user-info { grid-template-columns: repeat(2,minmax(0,1fr)); }
-      .api-grid { grid-template-columns: 1fr; }
-      .api-tester { grid-template-columns: minmax(0,1fr); }
-      .endpoint-list { display: flex; overflow-x: auto; scroll-snap-type: x proximity; padding: 0 0 7px; gap: 7px; }
-      .endpoint-btn { flex: 0 0 auto; white-space: nowrap; scroll-snap-align: start; }
-      .tester-grid { grid-template-columns: 1fr; }
-      .response-box { min-height: 170px; max-height: 400px; }
-      textarea { min-height: 155px; }
-      .banner-tag { display: none; }
+    .panel-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px;
     }
-    @media (max-width: 600px) {
-      .main { padding: 17px 13px 25px; }
-      .topbar { margin-bottom: 20px; padding-bottom: 17px; }
-      .top-date { display: none; }
-      .topbar h1 { font-size: 23px; }
-      .topbar .sub { font-size: 11px; line-height: 1.4; }
-      .top-actions { gap: 6px; }
-      .icon-button { height: 40px; width: 40px; }
-      .banner { border-radius: 16px; padding: 19px; }
-      .banner h2 { font-size: 18px; }
-      .banner p { font-size: 11px; }
-      .stats { margin-bottom: 15px; }
-      .stat .value { font-size: 25px; }
-      .stat .label { font-size: 11px; line-height: 1.5; }
-      .stat-top { margin-bottom: 15px; }
-      .stat-icon { width: 35px; height: 35px; }
-      .stat-corner { display: none; }
-      .card { border-radius: 15px; padding: 16px 13px; margin-bottom: 13px; }
-      .card-head { margin-bottom: 16px; }
-      .card h2 { font-size: 15px; }
-      .card-heading-icon { height: 34px; width: 34px; }
-      .form-actions { grid-template-columns: 1fr; }
-      .user-info { gap: 8px; }
-      .info { padding: 12px; }
-      .info b { font-size: 14px; }
-      .table-wrap { background: transparent; border: none; overflow: visible; }
-      table { min-width: 0; width: 100%; display: block; }
-      thead { display: none; }
-      tbody { display: grid; gap: 9px; width: 100%; }
-      tbody tr { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; border: 1px solid var(--stroke); background: var(--surface-inner); border-radius: 12px; padding: 12px; }
-      tbody td { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 0; border-bottom: 0; font-size: 11px; }
-      tbody td::before { content: attr(data-label); color: var(--soft); font-size: 9px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
-      tbody td[data-label="Acción"] { grid-column: 1 / -1; }
-      tbody td[data-label="Acción"] .btn { width: 100%; }
-      tbody td.empty-row { grid-column: 1 / -1; padding: 15px; text-align: center; display: block; }
-      tbody td.empty-row::before { display: none; }
-      .toolbar { align-items: flex-start; }
-      .msg { right: 12px; bottom: max(14px,env(safe-area-inset-bottom)); }
-      .footer { font-size: 10px; }
+    .panel-box h2 {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 4px;
     }
-    @media (max-width: 355px) {
-      .stats { grid-template-columns: 1fr; }
-      .quick-tab { font-size: 10px; }
-      .banner h2 { font-size: 17px; }
-      .topbar h1 { font-size: 21px; }
+    .panel-box .sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
     }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    .endpoint-item {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: 5px;
+      padding: 10px;
+      margin-bottom: 8px;
     }
+    .endpoint-item:last-child { margin-bottom: 0; }
+    .ep-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+    .ep-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .method {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 3px;
+      text-transform: uppercase;
+    }
+    .m-get { background: rgba(22, 163, 74, 0.2); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.4); }
+    .m-post { background: var(--purple-tint); color: #c084fc; border: 1px solid var(--purple-border); }
+    html[data-theme="light"] .m-get { color: #15803d; }
+    html[data-theme="light"] .m-post { color: #6d28d9; }
+    .ep-desc { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
+    pre.json-sample {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 7px 9px;
+      font-size: 11.5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      overflow-x: auto;
+      color: var(--text);
+    }
+    textarea.code-area {
+      width: 100%;
+      min-height: 150px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      color: var(--text);
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      resize: vertical;
+      margin-bottom: 10px;
+    }
+    pre.resp-area {
+      width: 100%;
+      min-height: 180px;
+      max-height: 360px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      color: var(--text);
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      overflow: auto;
+      white-space: pre-wrap;
+    }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      width: 100%;
+      max-width: 420px;
+      padding: 16px;
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-head h3 { font-size: 15px; font-weight: 700; }
+    .form-row { margin-bottom: 11px; }
+    .form-row label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .form-row input, .form-row select {
+      width: 100%;
+      height: 34px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      color: var(--text);
+      padding: 0 10px;
+      font-size: 13px;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* LOGIN SCREEN */
+    .login-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 80;
+    }
+    .login-overlay.open { display: flex; }
+    .login-box {
+      width: 100%;
+      max-width: 360px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 20px;
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-strong);
+      border-left: 3px solid var(--purple);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 5px;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: none;
+      z-index: 90;
+    }
+    .toast.show { display: block; }
+    .toast.err { border-left-color: var(--red); }
+    .toast.ok { border-left-color: var(--green); }
   </style>
 </head>
 <body>
-<svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
-  <symbol id="i-dashboard" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></symbol>
-  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M16 3.2a4 4 0 0 1 0 7.6M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></symbol>
-  <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 8-4 4 4 4m8-8 4 4-4 4M14 4l-4 16"/></symbol>
-  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/><circle cx="12" cy="12" r="4"/></symbol>
-  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
-  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></symbol>
-  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.2 15.1A9 9 0 0 1 8.9 3.8a9 9 0 1 0 11.3 11.3Z"/></symbol>
-  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="7"/><path d="m16 16 5 5"/></symbol>
-  <symbol id="i-userplus" viewBox="0 0 24 24"><path d="M15 20v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M16 8h7m-3.5-3.5v7"/><circle cx="8" cy="6" r="4"/></symbol>
-  <symbol id="i-wallet" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="16" rx="3"/><path d="M18 13h4M4 5V3h14"/></symbol>
-  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
-  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 10-12h-7l1-8Z"/></symbol>
-  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14-5L3 9m0-6v6h6M4 13a8 8 0 0 0 14 5l3-3m0 6v-6h-6"/></symbol>
-  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
-  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></symbol>
-  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7h.01"/></symbol>
-</svg>
 
-<div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
-<div class="app">
-  <aside class="sidebar" id="sidebar" aria-label="Menú principal">
-    <a href="#dashboard" class="brand" id="brandLink">
-      <span class="brand-logo"><span class="brand-fallback">LC</span><img src="https://i.postimg.cc/Ls9r9nFY/image.png" alt="Logo LosChuckys" onerror="this.style.display='none'"></span>
-      <span><span class="brand-name">Los<span>Chuckys</span></span><span class="brand-sub">Panel de administración</span></span>
-    </a>
-    <nav aria-label="Secciones del panel">
-      <div class="nav-heading">Menú principal</div>
-      <div class="nav">
-        <button type="button" class="nav-btn active" data-view="dashboard"><svg class="ico"><use href="#i-dashboard"/></svg><span>Dashboard</span><svg class="ico nav-arrow"><use href="#i-chevron"/></svg></button>
-        <button type="button" class="nav-btn" data-view="usuarios"><svg class="ico"><use href="#i-users"/></svg><span>Usuarios</span><svg class="ico nav-arrow"><use href="#i-chevron"/></svg></button>
-        <button type="button" class="nav-btn" data-view="apis"><svg class="ico"><use href="#i-code"/></svg><span>APIs</span><svg class="ico nav-arrow"><use href="#i-chevron"/></svg></button>
-        <button type="button" class="nav-btn" data-view="herramientas"><svg class="ico"><use href="#i-settings"/></svg><span>Herramientas</span><svg class="ico nav-arrow"><use href="#i-chevron"/></svg></button>
-      </div>
-    </nav>
-    <div class="sidebar-bottom">
-      <div class="connection-card" id="connectionCard" data-state="checking">
-        <span class="connection-dot"></span>
-        <div><div class="connection-title" id="backendStatusLabel">Verificando conexión</div><div class="connection-desc" id="backendStatusDetail">MongoDB / API</div></div>
-      </div>
-      <div class="sidebar-footnote">Panel de gestión · v2.0</div>
+  <!-- BARRA SUPERIOR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <a href="#usuarios" class="brand" id="brandHome">
+        <span class="brand-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/>
+          </svg>
+        </span>
+        <span>
+          <span class="brand-title">LOS CHUCKYS</span>
+          <span class="brand-sub">Panel de Activaciones</span>
+        </span>
+      </a>
+
+      <nav class="nav-menu" aria-label="Navegación principal">
+        <button type="button" class="nav-link active" data-view="usuarios">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Usuarios
+        </button>
+        <button type="button" class="nav-link" data-view="historial">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+          Historial de ventas
+        </button>
+        <button type="button" class="nav-link" data-view="apis">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          APIs
+        </button>
+      </nav>
     </div>
-  </aside>
 
-  <main class="main" id="mainContent">
-    <header class="topbar">
-      <button type="button" class="icon-button menu-toggle" id="menuToggle" aria-label="Abrir menú" aria-controls="sidebar" aria-expanded="false"><svg class="ico"><use href="#i-menu"/></svg></button>
-      <div class="topbar-title"><div class="eyebrow">Workspace / Administración</div><h1 id="pageTitle">Dashboard</h1><div class="sub" id="pageSub">Resumen general de tu plataforma</div></div>
-      <div class="top-actions"><span class="top-date" id="currentDate"></span><button type="button" class="icon-button" id="themeToggle" aria-label="Cambiar tema" title="Cambiar tema"><svg class="ico"><use href="#i-sun" id="themeIcon"/></svg></button></div>
-    </header>
+    <div class="topbar-right">
+      <span class="status-pill" id="connPill" title="Estado de conexión con MongoDB / Vercel API">
+        <span class="status-dot"></span>
+        <span id="connText">Conectando...</span>
+      </span>
+      <button type="button" class="top-btn" id="btnTheme" title="Cambiar tema">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <span id="themeLabel">Tema</span>
+      </button>
+      <button type="button" class="top-btn" id="btnLogout" title="Cerrar sesión">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
+        Cerrar sesión
+      </button>
+    </div>
+  </header>
 
-    <section id="dashboard" class="view active" aria-label="Dashboard">
-      <div class="banner"><div class="banner-copy"><div class="banner-kicker">Centro de control</div><h2>Tu plataforma, en un solo lugar.</h2><p>Gestiona usuarios, créditos, días de suscripción y las herramientas de tu API desde un panel organizado.</p></div><div class="banner-tag"><svg class="ico"><use href="#i-bolt"/></svg> Telegram · MongoDB</div></div>
-      <div class="stats">
-        <div class="stat"><div class="stat-top"><span class="stat-icon"><svg class="ico"><use href="#i-users"/></svg></span><span class="stat-corner">Usuarios</span></div><div class="label">Usuarios registrados</div><div class="value" id="totalUsers">—</div></div>
-        <div class="stat"><div class="stat-top"><span class="stat-icon"><svg class="ico"><use href="#i-wallet"/></svg></span><span class="stat-corner">Créditos</span></div><div class="label">Créditos totales</div><div class="value" id="totalCredits">—</div></div>
-        <div class="stat"><div class="stat-top"><span class="stat-icon"><svg class="ico"><use href="#i-clock"/></svg></span><span class="stat-corner">Suscripción</span></div><div class="label">Días totales</div><div class="value" id="totalDays">—</div></div>
-        <div class="stat"><div class="stat-top"><span class="stat-icon"><svg class="ico"><use href="#i-bolt"/></svg></span><span class="stat-corner">Actividad</span></div><div class="label">Acciones de esta sesión</div><div class="value" id="sessionActions">0</div></div>
-      </div>
-      <div class="grid2">
-        <div class="card">
-          <div class="card-head"><div class="card-heading"><span class="card-heading-icon"><svg class="ico"><use href="#i-search"/></svg></span><div><h2>Buscar o registrar usuario</h2><div class="sub">Consulta su información mediante Telegram ID.</div></div></div></div>
-          <div class="form-grid">
-            <label class="field"><span class="field-label">ID de Telegram</span><input id="telegramId" placeholder="Ej. 123456789" inputmode="numeric" autocomplete="off"></label>
-            <label class="field"><span class="field-label">Nombre de usuario (opcional)</span><input id="username" placeholder="Ej. usuario_telegram" autocomplete="off"></label>
-          </div>
-          <div class="form-grid form-actions"><button type="button" class="btn secondary" id="btnBuscar"><svg class="ico"><use href="#i-search"/></svg> Buscar usuario</button><button type="button" class="btn blue" id="btnRegistrar"><svg class="ico"><use href="#i-userplus"/></svg> Registrar / actualizar</button></div>
-          <div class="user-info" aria-label="Información del usuario consultado">
-            <div class="info"><span>ID de Telegram</span><b id="sId">—</b></div>
-            <div class="info"><span>Créditos</span><b id="sCredits">0</b></div>
-            <div class="info"><span>Días</span><b id="sDays">0</b></div>
-            <div class="info"><span>Vencimiento</span><b id="sExpires">—</b></div>
+  <main class="container">
+
+    <!-- VISTA 1: USUARIOS -->
+    <section id="view-usuarios" class="view active">
+      <div class="section-top">
+        <div class="section-heading">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+          <div>
+            <h1>Usuarios</h1>
+            <p>Gestión de usuarios, días y créditos</p>
           </div>
         </div>
-        <div class="card">
-          <div class="card-head"><div class="card-heading"><span class="card-heading-icon"><svg class="ico"><use href="#i-bolt"/></svg></span><div><h2>Acciones rápidas</h2><div class="sub">Modifica créditos o días del usuario seleccionado.</div></div></div></div>
-          <div class="quick-tabs" role="group" aria-label="Tipo de operación"><button type="button" class="quick-tab active" data-mode="increment">Sumar</button><button type="button" class="quick-tab" data-mode="deduct">Descontar</button><button type="button" class="quick-tab" data-mode="set">Fijar saldo</button></div>
-          <div class="form-grid">
-            <label class="field"><span class="field-label">Tipo de saldo</span><select id="balanceType"><option value="credits">Créditos</option><option value="days">Días</option></select></label>
-            <label class="field"><span class="field-label">Cantidad</span><input id="balanceAmount" type="number" min="0" step="1" placeholder="Ej. 30" inputmode="numeric"></label>
-          </div>
-          <button type="button" class="btn green wide" id="btnBalance" style="margin-top:13px">+ Sumar saldo</button>
-          <span class="shortcut-label">Cantidades frecuentes</span>
-          <div class="shortcut-row"><button type="button" data-amount="10">+10</button><button type="button" data-amount="30">+30</button><button type="button" data-amount="50">+50</button><button type="button" data-amount="100">+100</button></div>
+
+        <div class="toolbar">
+          <select id="filterUserStatus" class="ctrl-select" aria-label="Filtrar estado">
+            <option value="all">Todos los usuarios</option>
+            <option value="active">Activos</option>
+            <option value="expired">Vencidos</option>
+            <option value="free">Usuarios Free (0 días)</option>
+          </select>
+          <input type="text" id="searchUser" class="ctrl-input" placeholder="Buscar ID o @usuario...">
+          <button type="button" class="btn" id="btnClearUserSearch" title="Limpiar búsqueda">✕</button>
+          <button type="button" class="btn btn-primary" id="btnOpenNewUser">+ Nuevo</button>
+          <button type="button" class="btn" id="btnReloadUsers" title="Recargar desde MongoDB">↻</button>
         </div>
       </div>
-      <div class="card">
-        <div class="toolbar"><div class="card-heading"><span class="card-heading-icon"><svg class="ico"><use href="#i-users"/></svg></span><div><h2>Últimos usuarios</h2><div class="sub">Actividad reciente de tu plataforma</div></div></div><button type="button" class="btn secondary" id="btnRefresh"><svg class="ico"><use href="#i-refresh"/></svg> Actualizar</button></div>
-        <div class="table-wrap"><table aria-label="Últimos usuarios"><thead><tr><th>ID Telegram</th><th>Username</th><th>Créditos</th><th>Días</th></tr></thead><tbody id="tbody"><tr><td class="empty-row" colspan="4">Cargando usuarios...</td></tr></tbody></table></div>
-      </div>
-    </section>
 
-    <section id="usuarios" class="view" aria-label="Usuarios">
-      <div class="card">
-        <div class="card-head"><div class="card-heading"><span class="card-heading-icon"><svg class="ico"><use href="#i-users"/></svg></span><div><h2>Gestión de usuarios</h2><div class="sub">Busca por nombre o ID y selecciona un usuario para editarlo.</div></div></div></div>
-        <div class="form-grid"><label class="field"><span class="field-label">Buscar usuario</span><input id="userSearch" type="search" placeholder="ID de Telegram o username" autocomplete="off"></label><div class="field"><span class="field-label">Filtrar registros</span><button type="button" class="btn blue" id="btnFilterUsers"><svg class="ico"><use href="#i-search"/></svg> Buscar en la lista</button></div></div>
-      </div>
-      <div class="card"><div class="toolbar"><div class="card-heading"><span class="card-heading-icon"><svg class="ico"><use href="#i-dashboard"/></svg></span><div><h2>Directorio de usuarios</h2><div class="sub">Selecciona un registro para ver su saldo en Dashboard.</div></div></div></div><div class="table-wrap"><table aria-label="Directorio de usuarios"><thead><tr><th>ID Telegram</th><th>Username</th><th>Créditos</th><th>Días</th><th>Acción</th></tr></thead><tbody id="usersViewBody"><tr><td class="empty-row" colspan="5">Cargando usuarios...</td></tr></tbody></table></div></div>
-    </section>
-
-    <section id="apis" class="view" aria-label="APIs">
-      <div class="card"><div class="card-head"><div class="card-heading"><span class="card-heading-icon"><svg class="ico"><use href="#i-code"/></svg></span><div><h2>Directorio de endpoints</h2><div class="sub">Rutas disponibles para consultar y administrar usuarios, créditos y días.</div></div></div></div>
-        <div class="api-grid">
-          <div class="api-item"><div class="api-route"><span class="badge method-get">GET</span><code>/api/users</code></div><div class="sub">Listar usuarios</div></div>
-          <div class="api-item"><div class="api-route"><span class="badge method-get">GET</span><code>/api/user?id=...</code></div><div class="sub">Consultar usuario por ID</div></div>
-          <div class="api-item"><div class="api-route"><span class="badge method-post">POST</span><code>/api/register</code></div><div class="sub">Registrar o actualizar usuario</div></div>
-          <div class="api-item"><div class="api-route"><span class="badge method-post">POST</span><code>/api/add_user</code></div><div class="sub">Crear registro con créditos y días</div></div>
-          <div class="api-item"><div class="api-route"><span class="badge method-post">POST</span><code>/api/add_credits</code></div><div class="sub">Agregar créditos</div></div>
-          <div class="api-item"><div class="api-route"><span class="badge method-post">POST</span><code>/api/deduct_credits</code></div><div class="sub">Descontar créditos</div></div>
-          <div class="api-item"><div class="api-route"><span class="badge method-post">POST</span><code>/api/deduct_days</code></div><div class="sub">Descontar días</div></div>
-          <div class="api-item"><div class="api-route"><span class="badge method-post">POST</span><code>/api/add_days</code></div><div class="sub">Agregar días</div></div>
-          <div class="api-item"><div class="api-route"><span class="badge method-post">POST</span><code>/api/increment</code></div><div class="sub">Sumar créditos o días</div></div>
-          <div class="api-item"><div class="api-route"><span class="badge method-post">POST</span><code>/api/set</code></div><div class="sub">Establecer saldo exacto</div></div>
+      <div class="table-card">
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Acciones</th>
+                <th class="sortable" data-sort="telegramId">ID de Telegram ⇅</th>
+                <th>Usuario (@)</th>
+                <th class="sortable" data-sort="days">Días ⇅</th>
+                <th class="sortable" data-sort="credits">Créditos ⇅</th>
+                <th>Estado</th>
+                <th class="sortable" data-sort="createdAt">Registro ⇅</th>
+              </tr>
+            </thead>
+            <tbody id="usersTableBody">
+              <tr><td colspan="8" style="text-align:center; padding:24px; color:var(--text-muted);">Cargando usuarios...</td></tr>
+            </tbody>
+          </table>
         </div>
-      </div>
-      <div class="card">
-        <div class="card-head"><div class="card-heading"><span class="card-heading-icon"><svg class="ico"><use href="#i-bolt"/></svg></span><div><h2>Laboratorio de APIs</h2><div class="sub">Selecciona un endpoint, modifica el JSON y ejecuta una solicitud.</div></div></div></div>
-        <div class="api-tester">
-          <div class="endpoint-list" id="endpointList" aria-label="Seleccionar endpoint">
-            <button type="button" class="endpoint-btn active" data-key="users">GET · /api/users</button>
-            <button type="button" class="endpoint-btn" data-key="user">GET · /api/user?id=...</button>
-            <button type="button" class="endpoint-btn" data-key="register">POST · /api/register</button>
-            <button type="button" class="endpoint-btn" data-key="add_user">POST · /api/add_user</button>
-            <button type="button" class="endpoint-btn" data-key="add_credits">POST · /api/add_credits</button>
-            <button type="button" class="endpoint-btn" data-key="deduct_credits">POST · /api/deduct_credits</button>
-            <button type="button" class="endpoint-btn" data-key="deduct_days">POST · /api/deduct_days</button>
-            <button type="button" class="endpoint-btn" data-key="add_days">POST · /api/add_days</button>
-            <button type="button" class="endpoint-btn" data-key="increment">POST · /api/increment</button>
-            <button type="button" class="endpoint-btn" data-key="set">POST · /api/set</button>
-          </div>
-          <div class="tester-content">
-            <div class="endpoint-meta"><span id="testerMethod" class="badge method-get">GET</span><code id="testerPath">/api/users</code></div>
-            <div class="tester-grid"><div><label for="testerBody" class="field-label">Cuerpo de la solicitud (JSON)</label><textarea id="testerBody" spellcheck="false" autocapitalize="off">{}</textarea></div><div><div class="field-label">Respuesta del servidor</div><div id="testerResponse" class="response-box" role="status" aria-live="polite">Pulsa “Enviar prueba” para ver la respuesta.</div></div></div>
-            <button type="button" class="btn violet wide" id="btnTestApi" style="margin-top:13px"><svg class="ico"><use href="#i-bolt"/></svg> Enviar prueba</button>
-          </div>
+        <div class="table-footer">
+          <span id="usersCountInfo">Mostrando 0 de 0 registros</span>
+          <div class="pagination" id="usersPagination"></div>
         </div>
       </div>
     </section>
 
-    <section id="herramientas" class="view" aria-label="Herramientas">
-      <div class="card"><div class="card-head"><div class="card-heading"><span class="card-heading-icon"><svg class="ico"><use href="#i-settings"/></svg></span><div><h2>Herramientas de administración</h2><div class="sub">Accesos directos para trabajar más rápido con tu plataforma.</div></div></div></div><div class="form-grid"><button type="button" class="btn blue" id="toolRefresh"><svg class="ico"><use href="#i-refresh"/></svg> Actualizar usuarios</button><button type="button" class="btn secondary" id="toolDashboard"><svg class="ico"><use href="#i-dashboard"/></svg> Ir al Dashboard</button></div></div>
-      <div class="hint"><svg class="ico"><use href="#i-info"/></svg><span>Las acciones que modifiquen usuarios y sus saldos se ejecutan contra el backend configurado. Revisa los datos antes de confirmar los cambios.</span></div>
+    <!-- VISTA 2: HISTORIAL DE VENTAS -->
+    <section id="view-historial" class="view">
+      <div class="section-top">
+        <div class="section-heading">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <div>
+            <h1>Historial de Ventas</h1>
+            <p>Registro de todas las activaciones realizadas</p>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <select id="filterProduct" class="ctrl-select" aria-label="Filtrar producto">
+            <option value="all">Todos los productos</option>
+          </select>
+          <select id="filterPeriod" class="ctrl-select" aria-label="Filtrar periodo">
+            <option value="all">Todo el periodo</option>
+            <option value="today">Hoy</option>
+            <option value="7d">Últimos 7 días</option>
+            <option value="30d">Últimos 30 días</option>
+          </select>
+          <input type="text" id="searchSale" class="ctrl-input" placeholder="Buscar por ID, @usuario o correo...">
+          <button type="button" class="btn btn-primary" id="btnOpenNewSale">+ Registrar</button>
+          <button type="button" class="btn" id="btnReloadSales" title="Actualizar historial">↻</button>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>ID de Telegram</th>
+                <th>Usuario (@)</th>
+                <th>Correo (Licencia)</th>
+                <th>Productos</th>
+                <th>Créditos Usados</th>
+                <th>Créditos Rest.</th>
+                <th class="sortable" id="sortSalesDate">Fecha y Hora ⇅</th>
+              </tr>
+            </thead>
+            <tbody id="salesTableBody">
+              <tr><td colspan="8" style="text-align:center; padding:24px; color:var(--text-muted);">Cargando historial...</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-footer">
+          <span id="salesCountInfo">Mostrando 0 de 0 registros</span>
+          <div class="pagination" id="salesPagination"></div>
+        </div>
+      </div>
     </section>
 
-    <footer class="footer"><span>© LosChuckys · Panel de administración</span><span>Interfaz adaptada para móvil, tablet y escritorio</span></footer>
-    <div id="msg" class="msg" role="status" aria-live="polite"></div>
+    <!-- VISTA 3: APIs -->
+    <section id="view-apis" class="view">
+      <div class="section-top">
+        <div class="section-heading">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          <div>
+            <h1>Documentación y Laboratorio de APIs</h1>
+            <p>Endpoints REST conectados a MongoDB (autenticación mediante variables de entorno en Vercel)</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="api-layout">
+        <div class="panel-box">
+          <h2>Endpoints disponibles</h2>
+          <p class="sub">Haz clic en "Cargar en probador" para enviar una petición real.</p>
+          <div id="apiDocList"></div>
+        </div>
+
+        <div class="panel-box">
+          <h2>Consola de pruebas en vivo</h2>
+          <p class="sub">Ejecuta solicitudes directas contra tus funciones serverless de Vercel.</p>
+
+          <div class="form-row">
+            <label for="apiSelect">Endpoint</label>
+            <select id="apiSelect"></select>
+          </div>
+
+          <div class="form-row">
+            <label for="apiPayload">Cuerpo JSON / Parámetros</label>
+            <textarea id="apiPayload" class="code-area" spellcheck="false"></textarea>
+          </div>
+
+          <div style="display:flex; gap:8px; margin-bottom:12px;">
+            <button type="button" class="btn btn-primary" id="btnSendApi">Enviar solicitud</button>
+            <button type="button" class="btn" id="btnFormatJson">Formatear JSON</button>
+          </div>
+
+          <div class="form-row">
+            <label>Respuesta del servidor</label>
+            <pre id="apiResponse" class="resp-area">Listo para probar endpoints sin API Key en cliente.</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </main>
-</div>
+
+  <!-- MODAL EDITAR / CREAR USUARIO -->
+  <div class="modal-backdrop" id="userModalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="userModalTitle">
+      <div class="modal-head">
+        <h3 id="userModalTitle">Editar usuario</h3>
+        <button type="button" class="btn" id="btnCloseUserModal">✕</button>
+      </div>
+      <form id="userForm">
+        <div class="form-row">
+          <label for="mTelegramId">ID de Telegram</label>
+          <input type="text" id="mTelegramId" required placeholder="Ej. 123456789">
+        </div>
+        <div class="form-row">
+          <label for="mUsername">Usuario (@username)</label>
+          <input type="text" id="mUsername" placeholder="Ej. vendedor_demo">
+        </div>
+        <div class="form-row">
+          <label for="mDays">Días restantes</label>
+          <input type="number" id="mDays" min="0" step="1" required value="30">
+        </div>
+        <div class="form-row">
+          <label for="mCredits">Créditos disponibles</label>
+          <input type="number" id="mCredits" min="0" step="1" required value="50">
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn" id="btnCancelUserModal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar cambios</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL ACCIÓN RÁPIDA (+ / -) -->
+  <div class="modal-backdrop" id="quickModalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3 id="quickModalTitle">Ajustar saldo</h3>
+        <button type="button" class="btn" id="btnCloseQuickModal">✕</button>
+      </div>
+      <form id="quickForm">
+        <input type="hidden" id="qTelegramId">
+        <input type="hidden" id="qMode">
+        <div class="form-row">
+          <label for="qType">Tipo de saldo</label>
+          <select id="qType">
+            <option value="credits">Créditos</option>
+            <option value="days">Días</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="qAmount">Cantidad</label>
+          <input type="number" id="qAmount" min="1" step="1" value="10" required>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn" id="btnCancelQuickModal">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="qSubmitBtn">Aplicar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL NUEVA ACTIVACIÓN (HISTORIAL) -->
+  <div class="modal-backdrop" id="saleModalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3>Registrar activación de licencia</h3>
+        <button type="button" class="btn" id="btnCloseSaleModal">✕</button>
+      </div>
+      <form id="saleForm">
+        <div class="form-row">
+          <label for="sTelegramId">ID de Telegram del vendedor</label>
+          <input type="text" id="sTelegramId" required placeholder="Ej. 123456789">
+        </div>
+        <div class="form-row">
+          <label for="sUsername">@username del vendedor</label>
+          <input type="text" id="sUsername" required placeholder="Ej. vendedor_demo">
+        </div>
+        <div class="form-row">
+          <label for="sEmail">Correo de la licencia activada</label>
+          <input type="email" id="sEmail" required placeholder="cliente@dominio.com">
+        </div>
+        <div class="form-row">
+          <label for="sProducts">Productos activados (separados por coma)</label>
+          <input type="text" id="sProducts" required placeholder="Ej. Office 365, Windows 11 Pro">
+        </div>
+        <div class="form-row">
+          <label for="sUsed">Créditos utilizados</label>
+          <input type="number" id="sUsed" min="0" step="1" required value="10">
+        </div>
+        <div class="form-row">
+          <label for="sRest">Créditos restantes</label>
+          <input type="number" id="sRest" min="0" step="1" required value="70">
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn" id="btnCancelSaleModal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar registro</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- PANTALLA DE SESIÓN -->
+  <div class="login-overlay" id="loginOverlay">
+    <div class="login-box">
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px;">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="2"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>
+        <div>
+          <div style="font-weight:800; font-size:15px;">LOS CHUCKYS</div>
+          <div style="font-size:12px; color:var(--text-muted);">Acceso al Panel de Activaciones</div>
+        </div>
+      </div>
+      <form id="loginForm">
+        <div class="form-row">
+          <label for="loginUser">Usuario administrador</label>
+          <input type="text" id="loginUser" required value="admin">
+        </div>
+        <div class="form-row">
+          <label for="loginPass">Contraseña</label>
+          <input type="password" id="loginPass" required value="••••••••">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; margin-top:6px;">Iniciar sesión</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
 <script>
-const $ = id => document.getElementById(id);
-let allUsers = [];
-let balanceMode = "increment";
-let sessionActions = 0;
+const $ = (id) => document.getElementById(id);
 
-function setConnection(online) {
-  const card = $("connectionCard");
-  card.dataset.state = online ? "online" : "offline";
-  $("backendStatusLabel").textContent = online ? "API conectada" : "Sin conexión con la API";
-  $("backendStatusDetail").textContent = online ? "Respuesta correcta del servidor" : "Comprueba la configuración";
+const DEMO_USERS = [
+  { telegramId: "123456789", username: "vendedor_demo", days: 30, credits: 81, createdAt: "2026-11-28T14:20:00Z" },
+  { telegramId: "987654321", username: "soporte_app", days: 7, credits: 74, createdAt: "2026-11-28T13:05:00Z" },
+  { telegramId: "112233445", username: "revendedor01", days: 365, credits: 53, createdAt: "2026-11-28T11:47:00Z" },
+  { telegramId: "556677889", username: "cliente_vip", days: 15, credits: 46, createdAt: "2026-11-27T22:18:00Z" },
+  { telegramId: "998877665", username: "ventas_chuckys", days: 0, credits: 32, createdAt: "2026-11-27T20:03:00Z" }
+];
+
+const DEMO_SALES = [
+  { telegramId: "123456789", username: "vendedor_demo", email: "soporte.licencia@gmail.com", products: ["Windows 11 Pro", "Office 365"], creditsUsed: 14, creditsRemaining: 81, createdAt: "2026-11-28T14:20:15Z" },
+  { telegramId: "987654321", username: "soporte_app", email: "cliente.gamer@gmail.com", products: ["Xbox Game Pass"], creditsUsed: 7, creditsRemaining: 74, createdAt: "2026-11-28T13:05:41Z" },
+  { telegramId: "112233445", username: "revendedor01", email: "estudio.diseno@gmail.com", products: ["Adobe CC", "Autodesk"], creditsUsed: 21, creditsRemaining: 53, createdAt: "2026-11-28T11:47:09Z" },
+  { telegramId: "556677889", username: "cliente_vip", email: "activacion.steam@gmail.com", products: ["Steam Key"], creditsUsed: 7, creditsRemaining: 46, createdAt: "2026-11-27T22:18:33Z" },
+  { telegramId: "998877665", username: "ventas_chuckys", email: "usuario.pc@gmail.com", products: ["Kaspersky", "Windows 11 Pro"], creditsUsed: 14, creditsRemaining: 32, createdAt: "2026-11-27T20:03:11Z" }
+];
+
+const API_DOCS = [
+  { key: "users", method: "GET", path: "/api/users", desc: "Obtiene la lista completa de usuarios registrados en MongoDB con días sincronizados.", payload: {} },
+  { key: "user", method: "GET", path: "/api/user?id=123456789", desc: "Consulta el detalle de un usuario específico mediante su ID de Telegram.", payload: { id: "123456789" } },
+  { key: "register", method: "POST", path: "/api/register", desc: "Registra un nuevo usuario o actualiza su @username.", payload: { telegramId: "123456789", username: "vendedor_demo" } },
+  { key: "add_user", method: "POST", path: "/api/add_user", desc: "Crea o actualiza un usuario estableciendo créditos y días iniciales.", payload: { telegramId: "123456789", username: "vendedor_demo", credits: 80, days: 30 } },
+  { key: "add_credits", method: "POST", path: "/api/add_credits", desc: "Suma créditos disponibles al saldo de un usuario.", payload: { telegramId: "123456789", amount: 25 } },
+  { key: "deduct_credits", method: "POST", path: "/api/deduct_credits", desc: "Descuenta créditos de forma atómica verificando saldo suficiente.", payload: { telegramId: "123456789", amount: 10 } },
+  { key: "add_days", method: "POST", path: "/api/add_days", desc: "Agrega días de vigencia a la suscripción del usuario.", payload: { telegramId: "123456789", amount: 30 } },
+  { key: "deduct_days", method: "POST", path: "/api/deduct_days", desc: "Descuenta días de suscripción del usuario.", payload: { telegramId: "123456789", amount: 5 } },
+  { key: "increment", method: "POST", path: "/api/increment", desc: "Incrementa créditos o días según el campo type ('credits' o 'days').", payload: { telegramId: "123456789", type: "credits", amount: 15 } },
+  { key: "set", method: "POST", path: "/api/set", desc: "Establece un valor exacto de créditos o días.", payload: { telegramId: "123456789", type: "days", amount: 30 } },
+  { key: "sales_get", method: "GET", path: "/api/sales", desc: "Lista el historial de activaciones y ventas almacenadas en MongoDB.", payload: {} },
+  { key: "sales_post", method: "POST", path: "/api/sales", desc: "Registra una nueva venta o activación de licencia en el historial.", payload: { telegramId: "123456789", username: "vendedor_demo", email: "cliente@gmail.com", products: ["Windows 11 Pro"], creditsUsed: 7, creditsRemaining: 74 } }
+];
+
+let state = {
+  users: [],
+  sales: [],
+  usingDemoUsers: false,
+  usingDemoSales: false,
+  userPage: 1,
+  userPageSize: 10,
+  userSortField: "createdAt",
+  userSortDir: "desc",
+  salePage: 1,
+  salePageSize: 10,
+  saleSortDir: "desc"
+};
+
+function showToast(text, type = "ok") {
+  const el = $("toast");
+  el.textContent = text;
+  el.className = "toast show " + type;
+  clearTimeout(showToast.t);
+  showToast.t = setTimeout(() => { el.className = "toast"; }, 3200);
 }
 
-function setMenu(open) {
-  document.body.classList.toggle("menu-open", open);
-  $("menuToggle").setAttribute("aria-expanded", String(open));
-  $("menuToggle").setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú");
+function esc(v) {
+  return String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[c]));
 }
-$("menuToggle").addEventListener("click", () => setMenu(!document.body.classList.contains("menu-open")));
-$("sidebarBackdrop").addEventListener("click", () => setMenu(false));
-window.addEventListener("keydown", e => { if (e.key === "Escape") setMenu(false); });
-window.addEventListener("resize", () => { if (window.innerWidth > 960) setMenu(false); });
 
-function applyTheme(theme) {
-  const chosen = theme === "light" ? "light" : "dark";
-  document.documentElement.dataset.theme = chosen;
-  $("themeIcon").setAttribute("href", chosen === "dark" ? "#i-sun" : "#i-moon");
-  $("themeToggle").setAttribute("aria-label", chosen === "dark" ? "Activar tema claro" : "Activar tema oscuro");
-  document.querySelector('meta[name="theme-color"]').setAttribute("content", chosen === "dark" ? "#0b0c15" : "#f5f4f9");
-  try { localStorage.setItem("loschuckys-panel-theme", chosen); } catch (_) {}
+function fmtDate(iso) {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return String(iso);
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
-let savedTheme = "dark";
-try { savedTheme = localStorage.getItem("loschuckys-panel-theme") || "dark"; } catch (_) {}
-applyTheme(savedTheme);
-$("themeToggle").addEventListener("click", () => applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
-$("currentDate").textContent = new Intl.DateTimeFormat("es-PE", { weekday:"short", day:"numeric", month:"short", year:"numeric" }).format(new Date());
 
-async function api(url, options={}) {
-  const headers = {"Content-Type":"application/json", ...(options.headers||{})};
-  const r = await fetch(url, {...options, headers});
-  const data = await r.json().catch(()=>({}));
-  if (!r.ok) throw new Error(data.message || "Error en la API");
+function fmtDateFull(iso) {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return String(iso);
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+}
+
+async function requestApi(url, options = {}) {
+  const res = await fetch(url, {
+    headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+    ...options
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.message || `Error HTTP ${res.status}`);
   return data;
 }
 
-function message(text, ok=true){
-  const m=$("msg"); m.textContent=text; m.className="msg "+(ok?"ok":"err");
-  clearTimeout(message.timer); message.timer=setTimeout(()=>m.className="msg",3500);
-}
-function actionDone(){ sessionActions++; $("sessionActions").textContent=sessionActions; }
-
-function paintUser(u){
-  $("sId").textContent=u.telegramId||"-";
-  $("sCredits").textContent=u.credits??0;
-  $("sDays").textContent=u.days??0;
-  $("sExpires").textContent=u.daysExpiresAt?new Date(u.daysExpiresAt).toLocaleString("es-PE"):"-";
-  $("telegramId").value=u.telegramId||"";
-  $("username").value=u.username||"";
-}
-function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]))}
-
-async function buscarUsuario(){
-  try{
-    const id=$("telegramId").value.trim();
-    if(!id) throw new Error("Escribe un ID de Telegram");
-    const d=await api("/api/user?id="+encodeURIComponent(id));
-    paintUser(d.user); actionDone(); message("Usuario encontrado");
-  }catch(e){message(e.message,false)}
-}
-async function registrarUsuario(){
-  try{
-    const telegramId=$("telegramId").value.trim(), username=$("username").value.trim();
-    if(!telegramId) throw new Error("Escribe un ID de Telegram");
-    const d=await api("/api/register",{method:"POST",body:JSON.stringify({telegramId,username})});
-    paintUser(d.user); actionDone(); message(d.message); await loadUsers();
-  }catch(e){message(e.message,false)}
-}
-async function applyBalance(){
-  try{
-    const telegramId=$("telegramId").value.trim();
-    const type=$("balanceType").value;
-    const amount=Number($("balanceAmount").value);
-    if(!telegramId) throw new Error("Primero selecciona o escribe un ID");
-    if(!Number.isInteger(amount) || amount < 0 || (balanceMode!=="set" && amount<=0)) throw new Error("Cantidad inválida");
-    let endpoint, body;
-    if(balanceMode==="increment") { endpoint="/api/increment"; body={telegramId,type,amount}; }
-    else if(balanceMode==="deduct") { endpoint=type==="credits"?"/api/deduct_credits":"/api/deduct_days"; body={telegramId,amount}; }
-    else { endpoint="/api/set"; body={telegramId,type,amount}; }
-    const d=await api(endpoint,{method:"POST",body:JSON.stringify(body)});
-    paintUser(d.user); $("balanceAmount").value=""; actionDone(); message(d.message); await loadUsers();
-  }catch(e){message(e.message,false)}
-}
-async function loadUsers(){
-  try{
-    const d=await api("/api/users");
-    setConnection(true);
-    allUsers=Array.isArray(d.users)?d.users:[];
-    renderUsers(allUsers);
-    const totalCredits=allUsers.reduce((s,u)=>s+Number(u.credits||0),0);
-    const totalDays=allUsers.reduce((s,u)=>s+Number(u.days||0),0);
-    $("totalUsers").textContent=allUsers.length;
-    $("totalCredits").textContent=totalCredits.toLocaleString("es-PE");
-    $("totalDays").textContent=totalDays.toLocaleString("es-PE");
-  }catch(e){
-    setConnection(false);
-    $("totalUsers").textContent = "—";
-    $("totalCredits").textContent = "—";
-    $("totalDays").textContent = "—";
-    $("tbody").innerHTML = '<tr><td colspan="4" class="empty-row">No fue posible cargar los usuarios.</td></tr>';
-    $("usersViewBody").innerHTML = '<tr><td colspan="5" class="empty-row">Sin conexión con la API.</td></tr>';
-    message(e.message,false);
-  }
-}
-function renderUsers(users) {
-  const emptyDashboard = '<tr><td colspan="4" class="empty-row">No hay usuarios para mostrar.</td></tr>';
-  const emptyDirectory = '<tr><td colspan="5" class="empty-row">No se encontraron usuarios.</td></tr>';
-  $("tbody").innerHTML = allUsers.length ? allUsers.map(u => `<tr class="click-user" data-id="${esc(u.telegramId)}" title="Seleccionar usuario">
-    <td data-label="ID Telegram">${esc(u.telegramId)}</td>
-    <td data-label="Username">${esc(u.username||"-")}</td>
-    <td data-label="Créditos"><span class="badge green">${esc(u.credits??0)}</span></td>
-    <td data-label="Días"><span class="badge orange">${esc(u.days??0)}</span></td>
-  </tr>`).join("") : emptyDashboard;
-  $("usersViewBody").innerHTML = users.length ? users.map((u,i) => `<tr>
-    <td data-label="ID Telegram">${esc(u.telegramId)}</td>
-    <td data-label="Username">${esc(u.username||"-")}</td>
-    <td data-label="Créditos"><span class="badge green">${esc(u.credits??0)}</span></td>
-    <td data-label="Días"><span class="badge orange">${esc(u.days??0)}</span></td>
-    <td data-label="Acción"><button type="button" class="btn blue select-user" data-i="${i}">Seleccionar</button></td>
-  </tr>`).join("") : emptyDirectory;
-  document.querySelectorAll(".click-user").forEach(tr=>tr.addEventListener("click",()=>{
-    const u=allUsers.find(x=>String(x.telegramId)===tr.dataset.id);
-    if(u) { paintUser(u); showView("dashboard"); }
-  }));
-  document.querySelectorAll(".select-user").forEach(btn=>btn.addEventListener("click",()=>{
-    const u=users[Number(btn.dataset.i)];
-    if(u) { paintUser(u); showView("dashboard"); }
-  }));
+/* NAVEGACIÓN */
+function switchView(viewName) {
+  document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+  const target = $("view-" + viewName);
+  if (target) target.classList.add("active");
+  document.querySelectorAll(".nav-link").forEach((b) => {
+    b.classList.toggle("active", b.dataset.view === viewName);
+  });
 }
 
-function showView(name){
-  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
-  $(name).classList.add("active");
-  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.view===name));
-  const titles={
-    dashboard:["Dashboard","Resumen general de tu plataforma"],
-    usuarios:["Usuarios","Gestiona y consulta tus registros"],
-    apis:["APIs","Directorio de endpoints y laboratorio de pruebas"],
-    herramientas:["Herramientas","Accesos y acciones administrativas"]
-  };
-  $("pageTitle").textContent=titles[name][0]; $("pageSub").textContent=titles[name][1];
-  location.hash=name;
-  if(name==="usuarios") {
-    const q=$("userSearch").value.trim().toLowerCase();
-    renderUsers(!q ? allUsers : allUsers.filter(u=>String(u.telegramId).toLowerCase().includes(q) || String(u.username||"").toLowerCase().includes(q)));
-  }
-  setMenu(false);
-  window.scrollTo(0, 0);
-}
-document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
-$("brandLink").addEventListener("click", e => { e.preventDefault(); showView("dashboard"); });
-window.addEventListener("hashchange", () => {
-  const h=location.hash.slice(1);
-  if(["dashboard","usuarios","apis","herramientas"].includes(h) && !$(h).classList.contains("active")) showView(h);
+document.querySelectorAll(".nav-link").forEach((btn) => {
+  btn.addEventListener("click", () => switchView(btn.dataset.view));
 });
-$("telegramId").addEventListener("keydown", e => { if(e.key === "Enter") buscarUsuario(); });
-document.querySelectorAll(".quick-tab").forEach(b=>b.addEventListener("click",()=>{
-  balanceMode=b.dataset.mode;
-  document.querySelectorAll(".quick-tab").forEach(x=>x.classList.toggle("active",x===b));
-  $("btnBalance").textContent=balanceMode==="increment"?"+ Sumar saldo":balanceMode==="deduct"?"− Descontar saldo":"Guardar valor exacto";
-  $("btnBalance").className="btn wide "+(balanceMode==="increment"?"green":balanceMode==="deduct"?"red":"orange");
-}));
-document.querySelectorAll(".shortcut-row button").forEach(b=>b.addEventListener("click",()=>{$("balanceAmount").value=b.dataset.amount}));
-$("btnBuscar").addEventListener("click",buscarUsuario);
-$("btnRegistrar").addEventListener("click",registrarUsuario);
-$("btnBalance").addEventListener("click",applyBalance);
-$("btnRefresh").addEventListener("click",loadUsers);
-$("toolRefresh").addEventListener("click",async()=>{await loadUsers();message("Lista actualizada")});
-$("toolDashboard").addEventListener("click",()=>showView("dashboard"));
-function filterUsers() {
-  const q=$("userSearch").value.trim().toLowerCase();
-  const filtered=!q ? allUsers : allUsers.filter(u=>String(u.telegramId).toLowerCase().includes(q)||String(u.username||"").toLowerCase().includes(q));
-  renderUsers(filtered);
+$("brandHome").addEventListener("click", (e) => {
+  e.preventDefault();
+  switchView("usuarios");
+});
+
+/* TEMA CLARO / OSCURO */
+function setTheme(theme) {
+  const t = theme === "light" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", t);
+  $("themeLabel").textContent = t === "dark" ? "Modo claro" : "Modo oscuro";
+  try { localStorage.setItem("lc_panel_theme", t); } catch (_) {}
 }
-$("btnFilterUsers").addEventListener("click", filterUsers);
-$("userSearch").addEventListener("input", filterUsers);
+setTheme(localStorage.getItem("lc_panel_theme") || "dark");
+$("btnTheme").addEventListener("click", () => {
+  const cur = document.documentElement.getAttribute("data-theme");
+  setTheme(cur === "dark" ? "light" : "dark");
+});
 
-const testerEndpoints = {
-  users: { method:"GET", path:"/api/users", body:{} },
-  user: { method:"GET", path:"/api/user", body:{ id:"123456789" } },
-  register: { method:"POST", path:"/api/register", body:{ telegramId:"123456789", username:"usuario" } },
-  add_user: { method:"POST", path:"/api/add_user", body:{ telegramId:"123456789", username:"usuario", credits:50, days:30 } },
-  add_credits: { method:"POST", path:"/api/add_credits", body:{ telegramId:"123456789", amount:50 } },
-  deduct_credits: { method:"POST", path:"/api/deduct_credits", body:{ telegramId:"123456789", amount:25 } },
-  deduct_days: { method:"POST", path:"/api/deduct_days", body:{ telegramId:"123456789", amount:5 } },
-  add_days: { method:"POST", path:"/api/add_days", body:{ telegramId:"123456789", amount:30 } },
-  increment: { method:"POST", path:"/api/increment", body:{ telegramId:"123456789", type:"credits", amount:10 } },
-  set: { method:"POST", path:"/api/set", body:{ telegramId:"123456789", type:"days", amount:200 } }
-};
-let testerCurrent = "users";
+/* SESIÓN */
+$("btnLogout").addEventListener("click", () => $("loginOverlay").classList.add("open"));
+$("loginForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  $("loginOverlay").classList.remove("open");
+  showToast("Sesión iniciada correctamente");
+});
 
-function selectTesterEndpoint(key){
-  testerCurrent = key;
-  const cfg = testerEndpoints[key];
-  document.querySelectorAll(".endpoint-btn").forEach(b=>b.classList.toggle("active",b.dataset.key===key));
-  $("testerMethod").textContent = cfg.method;
-  $("testerMethod").className = "badge " + (cfg.method==="GET" ? "method-get" : "method-post");
-  $("testerPath").textContent = cfg.path + (key==="user" ? "?id=..." : "");
-  $("testerBody").value = JSON.stringify(cfg.body, null, 2);
-  $("testerResponse").textContent = "Pulsa “Enviar prueba” para ver la respuesta.";
+/* CARGAR USUARIOS DESDE BACKEND */
+async function loadUsers() {
+  try {
+    const data = await requestApi("/api/users");
+    state.users = Array.isArray(data.users) ? data.users : [];
+    state.usingDemoUsers = false;
+    $("connPill").className = "status-pill online";
+    $("connText").textContent = "MongoDB Conectado";
+  } catch (err) {
+    state.users = [...DEMO_USERS];
+    state.usingDemoUsers = true;
+    $("connPill").className = "status-pill offline";
+    $("connText").textContent = "Modo Demo (Local)";
+  }
+  renderUsersTable();
 }
-document.querySelectorAll(".endpoint-btn").forEach(b=>b.addEventListener("click",()=>selectTesterEndpoint(b.dataset.key)));
-$("btnTestApi").addEventListener("click", async ()=>{
-  try{
-    const cfg = testerEndpoints[testerCurrent];
-    let parsed = {};
-    try { parsed = JSON.parse($("testerBody").value || "{}"); }
-    catch { throw new Error("El JSON del request no es válido"); }
 
-    let url = cfg.path;
-    const options = { method: cfg.method };
+function getFilteredUsers() {
+  const q = $("searchUser").value.trim().toLowerCase();
+  const statusFilter = $("filterUserStatus").value;
 
-    if(cfg.method === "GET"){
-      if(testerCurrent === "user"){
-        const id = String(parsed.id || parsed.telegramId || "").trim();
-        if(!id) throw new Error("Escribe id o telegramId en el JSON");
-        url += "?id=" + encodeURIComponent(id);
-      }
-    } else {
-      options.body = JSON.stringify(parsed);
+  let list = state.users.filter((u) => {
+    const days = Number(u.days) || 0;
+    if (statusFilter === "active" && days <= 0) return false;
+    if (statusFilter === "expired" && days > 0) return false;
+    if (statusFilter === "free" && days !== 0) return false;
+    if (!q) return true;
+    return String(u.telegramId).toLowerCase().includes(q) || String(u.username || "").toLowerCase().includes(q);
+  });
+
+  const field = state.userSortField;
+  const dir = state.userSortDir === "asc" ? 1 : -1;
+  list.sort((a, b) => {
+    if (field === "days" || field === "credits") {
+      return ((Number(a[field]) || 0) - (Number(b[field]) || 0)) * dir;
     }
+    if (field === "createdAt") {
+      return (new Date(a.createdAt || 0) - new Date(b.createdAt || 0)) * dir;
+    }
+    return String(a[field] || "").localeCompare(String(b[field] || "")) * dir;
+  });
 
-    $("testerResponse").textContent = "Enviando...";
-    const result = await api(url, options);
-    $("testerResponse").textContent = JSON.stringify(result, null, 2);
-    actionDone();
-  }catch(e){
-    $("testerResponse").textContent = JSON.stringify({success:false,message:e.message}, null, 2);
+  return list;
+}
+
+function renderUsersTable() {
+  const filtered = getFilteredUsers();
+  const total = filtered.length;
+  const totalPages = Math.max(1, Math.ceil(total / state.userPageSize));
+  if (state.userPage > totalPages) state.userPage = totalPages;
+
+  const start = (state.userPage - 1) * state.userPageSize;
+  const slice = filtered.slice(start, start + state.userPageSize);
+
+  const tbody = $("usersTableBody");
+  if (!slice.length) {
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:22px; color:var(--text-muted);">No se encontraron usuarios.</td></tr>`;
+  } else {
+    tbody.innerHTML = slice.map((u, idx) => {
+      const num = start + idx + 1;
+      const days = Number(u.days) || 0;
+      const credits = Number(u.credits) || 0;
+      const active = days > 0;
+      const uname = u.username ? (u.username.startsWith("@") ? u.username : "@" + u.username) : "—";
+      const daysLabel = days >= 365 ? `∞ ${days} días` : `${days} días`;
+
+      return `
+        <tr>
+          <td>${num}</td>
+          <td>
+            <div class="act-group">
+              <button type="button" class="act-btn act-edit" data-act="edit" data-id="${esc(u.telegramId)}" title="Editar usuario">✎</button>
+              <button type="button" class="act-btn act-minus" data-act="minus" data-id="${esc(u.telegramId)}" title="Descontar créditos/días">−</button>
+              <button type="button" class="act-btn act-plus" data-act="plus" data-id="${esc(u.telegramId)}" title="Sumar créditos/días">+</button>
+            </div>
+          </td>
+          <td class="mono">${esc(u.telegramId)}</td>
+          <td>${esc(uname)}</td>
+          <td><span class="pill-days">${esc(daysLabel)}</span></td>
+          <td><span class="pill-credits">${credits}</span></td>
+          <td><span class="badge-status ${active ? "status-activo" : "status-vencido"}">${active ? "Activo" : "Vencido"}</span></td>
+          <td class="mono">${esc(fmtDate(u.createdAt))}</td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  $("usersCountInfo").textContent = `Mostrando ${slice.length} de ${total} registros`;
+  renderPagination($("usersPagination"), state.userPage, totalPages, (p) => {
+    state.userPage = p;
+    renderUsersTable();
+  });
+}
+
+function renderPagination(container, current, totalPages, onPage) {
+  let html = "";
+  html += `<button type="button" class="page-btn" ${current <= 1 ? "disabled" : ""} data-p="1">«</button>`;
+  html += `<button type="button" class="page-btn" ${current <= 1 ? "disabled" : ""} data-p="${current - 1}">‹</button>`;
+
+  const start = Math.max(1, current - 2);
+  const end = Math.min(totalPages, start + 4);
+  for (let p = start; p <= end; p++) {
+    html += `<button type="button" class="page-btn ${p === current ? "active" : ""}" data-p="${p}">${p}</button>`;
+  }
+
+  html += `<button type="button" class="page-btn" ${current >= totalPages ? "disabled" : ""} data-p="${current + 1}">›</button>`;
+  html += `<button type="button" class="page-btn" ${current >= totalPages ? "disabled" : ""} data-p="${totalPages}">»</button>`;
+  container.innerHTML = html;
+
+  container.querySelectorAll(".page-btn").forEach((b) => {
+    b.addEventListener("click", () => {
+      if (!b.disabled) onPage(Number(b.dataset.p));
+    });
+  });
+}
+
+/* EVENTOS DE TABLA USUARIOS */
+$("searchUser").addEventListener("input", () => { state.userPage = 1; renderUsersTable(); });
+$("filterUserStatus").addEventListener("change", () => { state.userPage = 1; renderUsersTable(); });
+$("btnClearUserSearch").addEventListener("click", () => {
+  $("searchUser").value = "";
+  $("filterUserStatus").value = "all";
+  state.userPage = 1;
+  renderUsersTable();
+});
+$("btnReloadUsers").addEventListener("click", async () => {
+  await loadUsers();
+  showToast("Lista de usuarios actualizada");
+});
+
+document.querySelectorAll("#view-usuarios th.sortable").forEach((th) => {
+  th.addEventListener("click", () => {
+    const field = th.dataset.sort;
+    if (state.userSortField === field) {
+      state.userSortDir = state.userSortDir === "asc" ? "desc" : "asc";
+    } else {
+      state.userSortField = field;
+      state.userSortDir = "desc";
+    }
+    renderUsersTable();
+  });
+});
+
+$("usersTableBody").addEventListener("click", (e) => {
+  const btn = e.target.closest(".act-btn");
+  if (!btn) return;
+  const id = btn.dataset.id;
+  const act = btn.dataset.act;
+  const user = state.users.find((u) => String(u.telegramId) === String(id));
+  if (!user) return;
+
+  if (act === "edit") {
+    $("userModalTitle").textContent = "Editar usuario · " + user.telegramId;
+    $("mTelegramId").value = user.telegramId;
+    $("mTelegramId").readOnly = true;
+    $("mUsername").value = (user.username || "").replace(/^@/, "");
+    $("mDays").value = Number(user.days) || 0;
+    $("mCredits").value = Number(user.credits) || 0;
+    $("userModalBackdrop").classList.add("open");
+  } else {
+    $("qTelegramId").value = user.telegramId;
+    $("qMode").value = act;
+    $("quickModalTitle").textContent = (act === "plus" ? "Sumar saldo a " : "Descontar saldo a ") + user.telegramId;
+    $("qSubmitBtn").textContent = act === "plus" ? "Sumar" : "Descontar";
+    $("qAmount").value = 10;
+    $("quickModalBackdrop").classList.add("open");
   }
 });
-selectTesterEndpoint("users");
 
-
-window.addEventListener("load",async()=>{
-  const h=location.hash.replace("#","");
-  if(["dashboard","usuarios","apis","herramientas"].includes(h)) showView(h);
-  await loadUsers();
+/* MODAL CREAR / EDITAR USUARIO */
+$("btnOpenNewUser").addEventListener("click", () => {
+  $("userModalTitle").textContent = "Registrar / actualizar usuario";
+  $("mTelegramId").value = "";
+  $("mTelegramId").readOnly = false;
+  $("mUsername").value = "";
+  $("mDays").value = 30;
+  $("mCredits").value = 50;
+  $("userModalBackdrop").classList.add("open");
 });
 
+["btnCloseUserModal", "btnCancelUserModal"].forEach((id) => {
+  $(id).addEventListener("click", () => $("userModalBackdrop").classList.remove("open"));
+});
+
+$("userForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const payload = {
+    telegramId: $("mTelegramId").value.trim(),
+    username: $("mUsername").value.trim().replace(/^@/, ""),
+    days: Number($("mDays").value),
+    credits: Number($("mCredits").value)
+  };
+  if (!payload.telegramId) return;
+
+  try {
+    if (!state.usingDemoUsers) {
+      await requestApi("/api/add_user", { method: "POST", body: JSON.stringify(payload) });
+      await loadUsers();
+    } else {
+      const idx = state.users.findIndex((u) => u.telegramId === payload.telegramId);
+      if (idx >= 0) state.users[idx] = { ...state.users[idx], ...payload };
+      else state.users.unshift({ ...payload, createdAt: new Date().toISOString() });
+      renderUsersTable();
+    }
+    $("userModalBackdrop").classList.remove("open");
+    showToast("Usuario guardado correctamente");
+  } catch (err) {
+    showToast(err.message, "err");
+  }
+});
+
+/* MODAL ACCIÓN RÁPIDA (+ / -) */
+["btnCloseQuickModal", "btnCancelQuickModal"].forEach((id) => {
+  $(id).addEventListener("click", () => $("quickModalBackdrop").classList.remove("open"));
+});
+
+$("quickForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const telegramId = $("qTelegramId").value;
+  const mode = $("qMode").value;
+  const type = $("qType").value;
+  const amount = Number($("qAmount").value);
+
+  try {
+    if (!state.usingDemoUsers) {
+      const endpoint = mode === "plus"
+        ? "/api/increment"
+        : (type === "credits" ? "/api/deduct_credits" : "/api/deduct_days");
+      const body = mode === "plus" ? { telegramId, type, amount } : { telegramId, amount };
+      await requestApi(endpoint, { method: "POST", body: JSON.stringify(body) });
+      await loadUsers();
+    } else {
+      const u = state.users.find((x) => x.telegramId === telegramId);
+      if (u) {
+        const delta = mode === "plus" ? amount : -amount;
+        u[type] = Math.max(0, (Number(u[type]) || 0) + delta);
+        renderUsersTable();
+      }
+    }
+    $("quickModalBackdrop").classList.remove("open");
+    showToast(mode === "plus" ? "Saldo agregado" : "Saldo descontado");
+  } catch (err) {
+    showToast(err.message, "err");
+  }
+});
+
+/* HISTORIAL DE VENTAS */
+async function loadSales() {
+  try {
+    const data = await requestApi("/api/sales");
+    const list = Array.isArray(data.sales) ? data.sales : [];
+    if (list.length > 0) {
+      state.sales = list;
+      state.usingDemoSales = false;
+    } else {
+      state.sales = [...DEMO_SALES];
+      state.usingDemoSales = true;
+    }
+  } catch (_) {
+    state.sales = [...DEMO_SALES];
+    state.usingDemoSales = true;
+  }
+  populateProductFilter();
+  renderSalesTable();
+}
+
+function populateProductFilter() {
+  const set = new Set();
+  state.sales.forEach((s) => (s.products || []).forEach((p) => set.add(p)));
+  const sel = $("filterProduct");
+  const prev = sel.value;
+  sel.innerHTML = `<option value="all">Todos los productos</option>` +
+    Array.from(set).map((p) => `<option value="${esc(p)}">${esc(p)}</option>`).join("");
+  if (Array.from(set).includes(prev)) sel.value = prev;
+}
+
+function getTagColor(name) {
+  const classes = ["tag-orange", "tag-green", "tag-purple", "tag-blue", "tag-slate"];
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
+  return classes[Math.abs(hash) % classes.length];
+}
+
+function getFilteredSales() {
+  const q = $("searchSale").value.trim().toLowerCase();
+  const prod = $("filterProduct").value;
+  const period = $("filterPeriod").value;
+  const now = Date.now();
+
+  let list = state.sales.filter((s) => {
+    if (prod !== "all" && !(s.products || []).includes(prod)) return false;
+    if (period !== "all") {
+      const t = new Date(s.createdAt).getTime();
+      const diffDays = (now - t) / (1000 * 60 * 60 * 24);
+      if (period === "today" && diffDays > 1) return false;
+      if (period === "7d" && diffDays > 7) return false;
+      if (period === "30d" && diffDays > 30) return false;
+    }
+    if (!q) return true;
+    return String(s.telegramId).toLowerCase().includes(q) ||
+           String(s.username || "").toLowerCase().includes(q) ||
+           String(s.email || "").toLowerCase().includes(q);
+  });
+
+  const dir = state.saleSortDir === "asc" ? 1 : -1;
+  list.sort((a, b) => (new Date(a.createdAt || 0) - new Date(b.createdAt || 0)) * dir);
+  return list;
+}
+
+function renderSalesTable() {
+  const filtered = getFilteredSales();
+  const total = filtered.length;
+  const totalPages = Math.max(1, Math.ceil(total / state.salePageSize));
+  if (state.salePage > totalPages) state.salePage = totalPages;
+
+  const start = (state.salePage - 1) * state.salePageSize;
+  const slice = filtered.slice(start, start + state.salePageSize);
+
+  const tbody = $("salesTableBody");
+  if (!slice.length) {
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:22px; color:var(--text-muted);">No hay registros de ventas.</td></tr>`;
+  } else {
+    tbody.innerHTML = slice.map((s, idx) => {
+      const num = start + idx + 1;
+      const uname = s.username ? (s.username.startsWith("@") ? s.username : "@" + s.username) : "—";
+      const tags = (s.products || []).map((p) => `<span class="prod-tag ${getTagColor(p)}">${esc(p)}</span>`).join("");
+
+      return `
+        <tr>
+          <td>${num}</td>
+          <td class="mono">${esc(s.telegramId)}</td>
+          <td>${esc(uname)}</td>
+          <td>${esc(s.email)}</td>
+          <td><div class="prod-tags">${tags}</div></td>
+          <td><strong>${Number(s.creditsUsed) || 0}</strong></td>
+          <td>${Number(s.creditsRemaining) || 0}</td>
+          <td class="mono">${esc(fmtDateFull(s.createdAt))}</td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  $("salesCountInfo").textContent = `Mostrando ${slice.length} de ${total} registros`;
+  renderPagination($("salesPagination"), state.salePage, totalPages, (p) => {
+    state.salePage = p;
+    renderSalesTable();
+  });
+}
+
+$("searchSale").addEventListener("input", () => { state.salePage = 1; renderSalesTable(); });
+$("filterProduct").addEventListener("change", () => { state.salePage = 1; renderSalesTable(); });
+$("filterPeriod").addEventListener("change", () => { state.salePage = 1; renderSalesTable(); });
+$("sortSalesDate").addEventListener("click", () => {
+  state.saleSortDir = state.saleSortDir === "asc" ? "desc" : "asc";
+  renderSalesTable();
+});
+$("btnReloadSales").addEventListener("click", async () => {
+  await loadSales();
+  showToast("Historial de ventas actualizado");
+});
+
+/* MODAL NUEVA VENTA */
+$("btnOpenNewSale").addEventListener("click", () => $("saleModalBackdrop").classList.add("open"));
+["btnCloseSaleModal", "btnCancelSaleModal"].forEach((id) => {
+  $(id).addEventListener("click", () => $("saleModalBackdrop").classList.remove("open"));
+});
+
+$("saleForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const payload = {
+    telegramId: $("sTelegramId").value.trim(),
+    username: $("sUsername").value.trim().replace(/^@/, ""),
+    email: $("sEmail").value.trim(),
+    products: $("sProducts").value.split(",").map((x) => x.trim()).filter(Boolean),
+    creditsUsed: Number($("sUsed").value),
+    creditsRemaining: Number($("sRest").value)
+  };
+
+  try {
+    await requestApi("/api/sales", { method: "POST", body: JSON.stringify(payload) });
+    await loadSales();
+    $("saleModalBackdrop").classList.remove("open");
+    showToast("Venta registrada en MongoDB");
+  } catch (_) {
+    state.sales.unshift({ ...payload, createdAt: new Date().toISOString() });
+    populateProductFilter();
+    renderSalesTable();
+    $("saleModalBackdrop").classList.remove("open");
+    showToast("Venta agregada en vista local");
+  }
+});
+
+/* DOCUMENTACIÓN Y PROBADOR DE APIs */
+function initApiDocs() {
+  const listEl = $("apiDocList");
+  const selectEl = $("apiSelect");
+
+  listEl.innerHTML = API_DOCS.map((item) => `
+    <div class="endpoint-item">
+      <div class="ep-head">
+        <div class="ep-left">
+          <span class="method ${item.method === "GET" ? "m-get" : "m-post"}">${item.method}</span>
+          <code class="mono">${esc(item.path)}</code>
+        </div>
+        <button type="button" class="btn load-ep" data-key="${item.key}">Probar</button>
+      </div>
+      <div class="ep-desc">${esc(item.desc)}</div>
+      <pre class="json-sample">${esc(JSON.stringify(item.payload, null, 2))}</pre>
+    </div>
+  `).join("");
+
+  selectEl.innerHTML = API_DOCS.map((item) =>
+    `<option value="${item.key}">${item.method} · ${item.path}</option>`
+  ).join("");
+
+  function selectEndpoint(key) {
+    const ep = API_DOCS.find((x) => x.key === key) || API_DOCS[0];
+    selectEl.value = ep.key;
+    $("apiPayload").value = JSON.stringify(ep.payload, null, 2);
+  }
+
+  listEl.querySelectorAll(".load-ep").forEach((btn) => {
+    btn.addEventListener("click", () => selectEndpoint(btn.dataset.key));
+  });
+  selectEl.addEventListener("change", () => selectEndpoint(selectEl.value));
+  selectEndpoint("users");
+}
+
+$("btnFormatJson").addEventListener("click", () => {
+  try {
+    const obj = JSON.parse($("apiPayload").value || "{}");
+    $("apiPayload").value = JSON.stringify(obj, null, 2);
+  } catch {
+    showToast("JSON inválido", "err");
+  }
+});
+
+$("btnSendApi").addEventListener("click", async () => {
+  const ep = API_DOCS.find((x) => x.key === $("apiSelect").value);
+  if (!ep) return;
+
+  let parsed = {};
+  try {
+    parsed = JSON.parse($("apiPayload").value || "{}");
+  } catch {
+    $("apiResponse").textContent = JSON.stringify({ success: false, message: "JSON inválido" }, null, 2);
+    return;
+  }
+
+  let url = ep.path.split("?")[0];
+  const opts = { method: ep.method };
+
+  if (ep.method === "GET") {
+    const params = new URLSearchParams(parsed).toString();
+    if (params) url += "?" + params;
+  } else {
+    opts.body = JSON.stringify(parsed);
+  }
+
+  $("apiResponse").textContent = "Ejecutando petición...";
+  try {
+    const res = await requestApi(url, opts);
+    $("apiResponse").textContent = JSON.stringify(res, null, 2);
+  } catch (err) {
+    $("apiResponse").textContent = JSON.stringify({ success: false, message: err.message }, null, 2);
+  }
+});
+
+/* INICIALIZACIÓN */
+window.addEventListener("DOMContentLoaded", async () => {
+  initApiDocs();
+  await Promise.all([loadUsers(), loadSales()]);
+});
 </script>
 </body>
 </html>
