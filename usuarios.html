@@ -31,7 +31,7 @@
         <section class="kpi-grid">
           <div class="kpi-card k-purple">
             <div class="kpi-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg></div>
-            <div><div class="kpi-label">Versión de Pago</div><div class="kpi-value" id="kpiPaid">0</div></div>
+            <div><div class="kpi-label">Pago activo</div><div class="kpi-value" id="kpiPaid">0</div></div>
           </div>
           <div class="kpi-card k-cyan">
             <div class="kpi-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
@@ -62,6 +62,7 @@
               <option value="all">Todos los estados</option>
               <option value="activo">Activo</option>
               <option value="vencido">Vencido</option>
+              <option value="gratis">Gratuito</option>
             </select>
           </div>
 
@@ -132,7 +133,7 @@
     </div>
   </div>
   <script type="module">
-    import { $, esc, fmtDate, showToast, apiFetch, renderPagination, initLayout, setConnectionStatus } from "/assets/shared.js";
+    import { $, esc, fmtDate, showToast, apiFetch, renderPagination, initLayout, setConnectionStatus, userStatus, userStats } from "/assets/shared.js";
     initLayout("usuarios");
 
     let users = [], page = 1, pageSize = 10;
@@ -149,10 +150,8 @@
         showToast("Error cargando usuarios desde la API", true);
         return;
       }
-      $("kpiTotal").textContent = users.length;
-      $("kpiPaid").textContent = users.filter(u => (Number(u.days) || 0) > 0).length;
-      $("kpiFree").textContent = users.filter(u => (Number(u.days) || 0) === 0 && (Number(u.credits) || 0) === 0).length;
-      $("kpiExpired").textContent = users.filter(u => (Number(u.days) || 0) === 0).length;
+      const stats = userStats(users);
+      for (const [id, key] of Object.entries({kpiTotal:'total',kpiPaid:'paid',kpiFree:'free',kpiExpired:'expired'})) $(id).textContent = stats[key];
       render();
     }
 
@@ -161,11 +160,13 @@
       const ver = $("filterVersion").value;
       const st = $("filterStatus").value;
       const filtered = users.filter(u => {
-        const paid = (Number(u.days) || 0) > 0;
-        if (ver === "pago" && !paid) return false;
-        if (ver === "gratis" && paid) return false;
+        const status = userStatus(u);
+        const paid = status === "paid";
+        if (ver === "pago" && status === "free") return false;
+        if (ver === "gratis" && status !== "free") return false;
         if (st === "activo" && !paid) return false;
-        if (st === "vencido" && paid) return false;
+        if (st === "gratis" && status !== "free") return false;
+        if (st === "vencido" && status !== "expired") return false;
         if (!q) return true;
         return String(u.telegramId).toLowerCase().includes(q) || String(u.username || "").toLowerCase().includes(q);
       });
@@ -176,16 +177,17 @@
       const slice = filtered.slice(start, start + pageSize);
 
       $("usersTbody").innerHTML = slice.length ? slice.map((u, i) => {
-        const paid = (Number(u.days) || 0) > 0;
+        const status = userStatus(u);
+        const paid = status === "paid";
         const uname = u.username ? "@" + u.username.replace(/^@/, "") : "—";
         return `<tr>
           <td>${start + i + 1}</td>
           <td class="mono">${esc(u.telegramId)}</td>
           <td>${esc(uname)}</td>
-          <td><span class="pill-ver ${paid ? "ver-pago" : "ver-gratis"}">${paid ? "♛ Pago" : "👤 Gratis"}</span></td>
+          <td><span class="pill-ver ${status !== "free" ? "ver-pago" : "ver-gratis"}">${status !== "free" ? "♛ Pago" : "👤 Gratis"}</span></td>
           <td><strong>${Number(u.days) || 0}</strong></td>
           <td>${Number(u.credits) || 0}</td>
-          <td><span class="pill-status ${paid ? "st-activo" : "st-vencido"}">${paid ? "Activo" : "Vencido"}</span></td>
+          <td><span class="pill-status ${status === "expired" ? "st-vencido" : "st-activo"}">${paid ? "Activo" : status === "expired" ? "Vencido" : "Gratuito"}</span></td>
           <td class="mono">${esc(fmtDate(u.createdAt))}</td>
           <td><button type="button" class="btn-edit-row" data-edit="${esc(u.telegramId)}">✎ Editar</button></td>
         </tr>`;

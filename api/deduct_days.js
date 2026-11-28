@@ -21,7 +21,7 @@ export default async function handler(req, res) {
     if ((Number(user.days) || 0) < amount) return res.status(409).json({ success: false, message: "Días insuficientes", user });
     const newExpiry = new Date(new Date(user.daysExpiresAt).getTime() - amount * DAY_MS);
     const daysLeft = Math.max(0, Math.ceil((newExpiry.getTime() - now.getTime()) / DAY_MS));
-    await users.updateOne({ telegramId }, { $set: { days: daysLeft, daysExpiresAt: daysLeft > 0 ? newExpiry : null, updatedAt: now } });
+    await users.updateOne({ telegramId }, { $set: { days: daysLeft, daysExpiresAt: newExpiry, updatedAt: now } });
     user = await users.findOne({ telegramId });
     return res.status(200).json({ success: true, message: `Se descontaron ${amount} días`, deducted: amount, user });
   } catch (error) {

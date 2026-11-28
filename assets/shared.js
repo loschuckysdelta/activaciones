@@ -143,3 +143,14 @@ export function setConnectionStatus(online, text) {
   badge.className = "conn-badge " + (online ? "online" : "offline");
   label.textContent = text;
 }
+
+export function userStatus(u, now = Date.now()) {
+  const expiry = u.daysExpiresAt ? Date.parse(u.daysExpiresAt) : NaN;
+  if (Number.isFinite(expiry)) return expiry > now ? 'paid' : 'expired';
+  return Number(u.days) > 0 ? 'paid' : 'free';
+}
+export function userStats(users) {
+  const counts = { paid: 0, free: 0, expired: 0, total: users.length };
+  for (const u of users) counts[userStatus(u)]++;
+  return counts;
+}

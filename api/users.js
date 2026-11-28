@@ -10,7 +10,7 @@ export default async function handler(req, res) {
   try {
     const db = await getDb();
     const users = db.collection("users");
-    const data = await users.find({}).sort({ updatedAt: -1 }).limit(200).toArray();
+    const data = await users.find({}).sort({ updatedAt: -1 }).toArray();
     const now = new Date();
     const synced = [];
     for (const item of data) {

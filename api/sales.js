@@ -10,6 +10,7 @@ export default async function handler(req, res) {
       const data = await sales.find({}).sort({ createdAt: -1 }).limit(300).toArray();
       return res.status(200).json({
         success: true,
+        total: await sales.countDocuments({}),
         sales: data.map((s) => ({
           id: String(s._id),
           telegramId: s.telegramId || "",

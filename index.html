@@ -21,8 +21,8 @@
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
             </div>
             <div>
-              <h1>Inicio · Resumen MongoDB</h1>
-              <p>Datos obtenidos en tiempo real desde la API</p>
+              <h1>Panel de control</h1>
+              <p>Resumen general de usuarios y actividad</p>
             </div>
           </div>
           <a href="/usuarios.html" class="btn-neon">Ir a Usuarios →</a>
@@ -31,7 +31,7 @@
         <section class="kpi-grid">
           <div class="kpi-card k-purple">
             <div class="kpi-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg></div>
-            <div><div class="kpi-label">Versión de Pago</div><div class="kpi-value" id="kpiPaid">0</div></div>
+            <div><div class="kpi-label">Pago activo</div><div class="kpi-value" id="kpiPaid">0</div></div>
           </div>
           <div class="kpi-card k-cyan">
             <div class="kpi-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
@@ -47,80 +47,41 @@
           </div>
         </section>
 
-        <div class="neon-frame">
-          <div class="schema-grid">
-            <div class="schema-card">
-              <h3>◆ 1. Colección users</h3>
-              <pre>{
-  telegramId: String,
-  username: String,
-  credits: Number,
-  days: Number,
-  daysExpiresAt: Date,
-  createdAt: Date
-}</pre>
-            </div>
-            <div class="schema-card">
-              <h3>◆ 2. Colección sales</h3>
-              <pre>{
-  telegramId: String,
-  username: String,
-  email: String,
-  products: [String],
-  creditsUsed: Number,
-  creditsRemaining: Number
-}</pre>
-            </div>
-            <div class="schema-card">
-              <h3>◆ 3. Colección products</h3>
-              <pre>{
-  name: String,
-  category: String,
-  credits: Number,
-  duration: String,
-  description: String
-}</pre>
-            </div>
-            <div class="schema-card">
-              <h3>◆ 4. Conexión API</h3>
-              <pre id="apiStatePre">{
-  source: "MongoDB Atlas",
-  cacheDemo: false,
-  endpoints: 13
-}</pre>
-            </div>
-          </div>
-          <div class="table-foot">
-            <span>Créditos totales en usuarios: <strong id="sumCredits">0</strong></span>
-            <span>Ventas registradas en BD: <strong id="sumSales">0</strong></span>
-          </div>
+        <div class="dashboard-grid">
+          <section class="dash-panel">
+            <h2>Distribución de usuarios</h2><p>Estado actual de las suscripciones</p>
+            <div class="distribution" id="distribution" aria-label="Distribución de usuarios"></div>
+            <div id="distributionLegend" class="dash-legend">Cargando datos…</div>
+          </section>
+          <section class="dash-panel"><h2>Actividad general</h2><p>Información registrada en la base de datos</p>
+            <div class="dash-metric"><span>Créditos disponibles</span><strong id="sumCredits">—</strong></div>
+            <div class="dash-metric"><span>Ventas registradas</span><strong id="sumSales">—</strong></div>
+            <div class="dash-metric"><span>Última consulta</span><strong id="lastSync">—</strong></div>
+          </section>
         </div>
+        <section class="dash-panel shortcuts"><h2>Accesos rápidos</h2><p>Gestiona cada módulo de forma independiente.</p><div class="shortcut-grid"><a href="/usuarios.html">Usuarios <span>→</span></a><a href="/historial.html">Historial de ventas <span>→</span></a><a href="/productos.html">Productos <span>→</span></a><a href="/apis.html">APIs <span>→</span></a></div></section>
       </main>
     </div>
   </div>
   <script type="module">
-    import { $, initLayout, apiFetch, setConnectionStatus, showToast } from "/assets/shared.js";
+    import { $, initLayout, apiFetch, setConnectionStatus, showToast, userStats } from "/assets/shared.js";
     initLayout("index");
-
+    const ids = {paid:'kpiPaid',free:'kpiFree',expired:'kpiExpired',total:'kpiTotal'};
+    for (const id of Object.values(ids)) $(id).textContent = '—';
     (async () => {
-      try {
-        const [uRes, sRes] = await Promise.all([
-          apiFetch("/api/users"),
-          apiFetch("/api/sales").catch(() => ({ sales: [] }))
-        ]);
-        const users = Array.isArray(uRes.users) ? uRes.users : [];
-        const sales = Array.isArray(sRes.sales) ? sRes.sales : [];
-        setConnectionStatus(true, "MongoDB Conectado");
-        $("kpiTotal").textContent = users.length;
-        $("kpiPaid").textContent = users.filter(u => (Number(u.days) || 0) > 0).length;
-        $("kpiFree").textContent = users.filter(u => (Number(u.days) || 0) === 0 && (Number(u.credits) || 0) === 0).length;
-        $("kpiExpired").textContent = users.filter(u => (Number(u.days) || 0) === 0).length;
-        $("sumCredits").textContent = users.reduce((s, u) => s + (Number(u.credits) || 0), 0);
-        $("sumSales").textContent = sales.length;
-      } catch (err) {
-        setConnectionStatus(false, "Error de conexión API");
-        showToast("No se pudo conectar con /api/users: " + err.message, true);
-      }
+      const [u,s] = await Promise.allSettled([apiFetch('/api/users'), apiFetch('/api/sales')]);
+      if (u.status === 'fulfilled' && Array.isArray(u.value.users)) {
+        const users = u.value.users, stats = userStats(users);
+        for (const [key,id] of Object.entries(ids)) $(id).textContent = stats[key];
+        const groups = [['paid','Pago activo'],['free','Gratuito'],['expired','Vencido']];
+        $('distribution').innerHTML = groups.map(([key]) => `<span class="seg-${key}" style="width:${stats.total ? stats[key]/stats.total*100 : 0}%"></span>`).join('');
+        $('distributionLegend').innerHTML = groups.map(([key,label]) => `<div><span class="dot seg-${key}"></span>${label}<strong>${stats[key]} · ${stats.total ? Math.round(stats[key]/stats.total*100) : 0}%</strong></div>`).join('');
+        $('sumCredits').textContent = users.reduce((n,u)=>n+(Number(u.credits)||0),0);
+        $('lastSync').textContent = new Date().toLocaleTimeString('es-PE');
+        setConnectionStatus(true,'MongoDB conectado');
+      } else { setConnectionStatus(false,'Error de API'); $('distributionLegend').textContent='No se pudieron cargar los usuarios.'; showToast('Error cargando usuarios',true); }
+      if (s.status === 'fulfilled' && Array.isArray(s.value.sales)) $('sumSales').textContent = s.value.total ?? s.value.sales.length;
+      else $('sumSales').textContent = 'No disponible';
     })();
   </script>
 </body>
