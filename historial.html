@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#090712">
+  <title>Historial de ventas · LOS CHUCKYS DELTA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <div class="layout" id="appLayout">
+    <div class="main-wrap">
+      <main class="content">
+        <div class="page-header">
+          <div class="page-title-group">
+            <div class="page-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <div>
+              <h1>Historial de ventas</h1>
+              <p>Registros reales desde /api/sales</p>
+            </div>
+          </div>
+          <button type="button" class="btn-neon" id="btnNewSale">+ Registrar Activación</button>
+        </div>
+
+        <div class="neon-frame">
+          <div class="filter-bar">
+            <div class="search-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" id="searchSale" class="search-input" placeholder="Buscar por ID, @usuario, correo o producto...">
+            </div>
+            <select id="filterProd" class="filter-select"><option value="all">Todos los productos</option></select>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>ID de Telegram</th>
+                  <th>Usuario (@)</th>
+                  <th>Correo (Licencia)</th>
+                  <th>Productos</th>
+                  <th>Créditos Usados</th>
+                  <th>Créditos Rest.</th>
+                  <th>Fecha y Hora</th>
+                </tr>
+              </thead>
+              <tbody id="salesTbody">
+                <tr><td colspan="8" style="text-align:center; padding:24px;">Consultando API /api/sales...</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="table-foot">
+            <span id="salesSummary">Mostrando 0 de 0 ventas</span>
+            <div class="pag-group" id="salesPag"></div>
+          </div>
+        </div>
+
+        <div class="modal-bg" id="saleModal">
+          <div class="modal-card">
+            <div class="modal-head">
+              <h3 style="font-size:15px;">Registrar Activación</h3>
+              <button type="button" class="icon-btn" id="btnCloseSale" style="width:32px; height:32px;">✕</button>
+            </div>
+            <form id="saleForm">
+              <div class="field"><label>ID de Telegram</label><input type="text" id="sfId" inputmode="numeric" required></div>
+              <div class="field"><label>Usuario (@)</label><input type="text" id="sfUser" required></div>
+              <div class="field"><label>Correo de la licencia</label><input type="email" id="sfEmail" required></div>
+              <div class="field"><label>Productos (separados por coma)</label><input type="text" id="sfProds" required></div>
+              <div class="field"><label>Créditos usados</label><input type="number" id="sfUsed" min="0" inputmode="numeric" required></div>
+              <div class="field"><label>Créditos restantes</label><input type="number" id="sfRest" min="0" inputmode="numeric" required></div>
+              <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+                <button type="button" class="btn-ghost" id="btnCancelSale">Cancelar</button>
+                <button type="submit" class="btn-neon">Guardar en MongoDB</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script type="module">
+    import { $, esc, fmtDate, showToast, apiFetch, renderPagination, initLayout, setConnectionStatus } from "/assets/shared.js";
+    initLayout("historial");
+
+    let sales = [], page = 1, pageSize = 10;
+
+    async function loadSales() {
+      try {
+        const res = await apiFetch("/api/sales");
+        sales = Array.isArray(res.sales) ? res.sales : [];
+        setConnectionStatus(true, "MongoDB Conectado");
+      } catch (err) {
+        sales = [];
+        setConnectionStatus(false, "Error API");
+        $("salesTbody").innerHTML = `<tr><td colspan="8" style="text-align:center; padding:22px; color:#fb7185;">Error al consultar /api/sales: ${esc(err.message)}</td></tr>`;
+        showToast("Error cargando ventas desde la API", true);
+        return;
+      }
+      const set = new Set();
+      sales.forEach(s => (s.products || []).forEach(p => set.add(p)));
+      $("filterProd").innerHTML = `<option value="all">Todos los productos</option>` + Array.from(set).map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join("");
+      render();
+    }
+
+    function render() {
+      const q = $("searchSale").value.trim().toLowerCase();
+      const prod = $("filterProd").value;
+      const filtered = sales.filter(s => {
+        if (prod !== "all" && !(s.products || []).includes(prod)) return false;
+        if (!q) return true;
+        return String(s.telegramId).toLowerCase().includes(q) || String(s.username || "").toLowerCase().includes(q) || String(s.email || "").toLowerCase().includes(q);
+      });
+
+      const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+      if (page > totalPages) page = totalPages;
+      const start = (page - 1) * pageSize;
+      const slice = filtered.slice(start, start + pageSize);
+
+      $("salesTbody").innerHTML = slice.length ? slice.map((s, i) => `<tr>
+        <td>${start + i + 1}</td>
+        <td class="mono">${esc(s.telegramId)}</td>
+        <td>${s.username ? "@" + esc(s.username.replace(/^@/, "")) : "—"}</td>
+        <td>${esc(s.email)}</td>
+        <td>${(s.products || []).map(p => `<span class="prod-chip">${esc(p)}</span>`).join("")}</td>
+        <td><strong>${Number(s.creditsUsed) || 0}</strong></td>
+        <td>${Number(s.creditsRemaining) || 0}</td>
+        <td class="mono">${esc(fmtDate(s.createdAt))}</td>
+      </tr>`).join("") : `<tr><td colspan="8" style="text-align:center; padding:22px; color:var(--text-muted);">No hay registros de ventas en la base de datos.</td></tr>`;
+
+      $("salesSummary").textContent = `Mostrando ${slice.length} de ${filtered.length} ventas`;
+      renderPagination($("salesPag"), page, totalPages, (p) => { page = p; render(); });
+    }
+
+    $("searchSale").addEventListener("input", () => { page = 1; render(); });
+    $("filterProd").addEventListener("change", () => { page = 1; render(); });
+    $("btnNewSale").addEventListener("click", () => $("saleModal").classList.add("open"));
+    ["btnCloseSale", "btnCancelSale"].forEach(id => $(id).addEventListener("click", () => $("saleModal").classList.remove("open")));
+
+    $("saleForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = {
+        telegramId: $("sfId").value.trim(),
+        username: $("sfUser").value.trim().replace(/^@/, ""),
+        email: $("sfEmail").value.trim(),
+        products: $("sfProds").value.split(",").map(x => x.trim()).filter(Boolean),
+        creditsUsed: Number($("sfUsed").value),
+        creditsRemaining: Number($("sfRest").value)
+      };
+      try {
+        await apiFetch("/api/sales", { method: "POST", body: JSON.stringify(payload) });
+        await loadSales();
+        $("saleModal").classList.remove("open");
+        showToast("Venta guardada en MongoDB");
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    loadSales();
+  </script>
+</body>
+</html>

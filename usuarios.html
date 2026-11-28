@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#090712">
+  <title>Usuarios · LOS CHUCKYS DELTA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <div class="layout" id="appLayout">
+    <div class="main-wrap">
+      <main class="content">
+        <div class="page-header">
+          <div class="page-title-group">
+            <div class="page-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <div>
+              <h1>Usuarios</h1>
+              <p>Datos reales sincronizados desde /api/users</p>
+            </div>
+          </div>
+          <button type="button" class="btn-neon" id="btnNewUser">+ Nuevo Usuario</button>
+        </div>
+
+        <section class="kpi-grid">
+          <div class="kpi-card k-purple">
+            <div class="kpi-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg></div>
+            <div><div class="kpi-label">Versión de Pago</div><div class="kpi-value" id="kpiPaid">0</div></div>
+          </div>
+          <div class="kpi-card k-cyan">
+            <div class="kpi-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+            <div><div class="kpi-label">Versión Gratuita</div><div class="kpi-value" id="kpiFree">0</div></div>
+          </div>
+          <div class="kpi-card k-red">
+            <div class="kpi-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></div>
+            <div><div class="kpi-label">Vencidas</div><div class="kpi-value" id="kpiExpired">0</div></div>
+          </div>
+          <div class="kpi-card k-pink">
+            <div class="kpi-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+            <div><div class="kpi-label">Total de Usuarios</div><div class="kpi-value" id="kpiTotal">0</div></div>
+          </div>
+        </section>
+
+        <div class="neon-frame">
+          <div class="filter-bar">
+            <div class="search-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" id="searchUser" class="search-input" placeholder="Buscar por ID de Telegram o @usuario...">
+            </div>
+            <select id="filterVersion" class="filter-select">
+              <option value="all">Todas las versiones</option>
+              <option value="pago">Versión de Pago</option>
+              <option value="gratis">Versión Gratuita</option>
+            </select>
+            <select id="filterStatus" class="filter-select">
+              <option value="all">Todos los estados</option>
+              <option value="activo">Activo</option>
+              <option value="vencido">Vencido</option>
+            </select>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>ID de Telegram</th>
+                  <th>Usuario (@)</th>
+                  <th>Versión</th>
+                  <th>Días</th>
+                  <th>Créditos</th>
+                  <th>Estado</th>
+                  <th>Registro</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="usersTbody">
+                <tr><td colspan="9" style="text-align:center; padding:24px;">Consultando API de MongoDB...</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="table-foot">
+            <span id="usersSummary">Mostrando 0 de 0 usuarios</span>
+            <div class="pag-group" id="usersPag"></div>
+          </div>
+        </div>
+
+        <div class="modal-bg" id="userModal">
+          <div class="modal-card">
+            <div class="modal-head">
+              <h3 id="userModalTitle" style="font-size:15px;">Editar Usuario</h3>
+              <button type="button" class="icon-btn" id="btnCloseModal" style="width:32px; height:32px;">✕</button>
+            </div>
+            <form id="userForm">
+              <div class="field"><label>ID de Telegram</label><input type="text" id="fTelegramId" inputmode="numeric" required></div>
+              <div class="field"><label>Usuario (@)</label><input type="text" id="fUsername"></div>
+              <div class="field">
+                <label>Días de suscripción</label>
+                <input type="number" id="fDays" min="0" inputmode="numeric" required value="30">
+                <div class="quick-pills">
+                  <button type="button" data-add-days="7">+7 días</button>
+                  <button type="button" data-add-days="15">+15 días</button>
+                  <button type="button" data-add-days="30">+30 días</button>
+                  <button type="button" data-set-days="0">0 (Gratis)</button>
+                </div>
+              </div>
+              <div class="field">
+                <label>Créditos disponibles</label>
+                <input type="number" id="fCredits" min="0" inputmode="numeric" required value="0">
+                <div class="quick-pills">
+                  <button type="button" data-add-cred="10">+10</button>
+                  <button type="button" data-add-cred="25">+25</button>
+                  <button type="button" data-add-cred="50">+50</button>
+                  <button type="button" data-add-cred="100">+100</button>
+                </div>
+              </div>
+              <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+                <button type="button" class="btn-ghost" id="btnCancelModal">Cancelar</button>
+                <button type="submit" class="btn-neon">Guardar en MongoDB</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script type="module">
+    import { $, esc, fmtDate, showToast, apiFetch, renderPagination, initLayout, setConnectionStatus } from "/assets/shared.js";
+    initLayout("usuarios");
+
+    let users = [], page = 1, pageSize = 10;
+
+    async function loadUsers() {
+      try {
+        const res = await apiFetch("/api/users");
+        users = Array.isArray(res.users) ? res.users : [];
+        setConnectionStatus(true, "MongoDB Conectado");
+      } catch (err) {
+        users = [];
+        setConnectionStatus(false, "Error API");
+        $("usersTbody").innerHTML = `<tr><td colspan="9" style="text-align:center; padding:22px; color:#fb7185;">Error al conectar con /api/users: ${esc(err.message)}</td></tr>`;
+        showToast("Error cargando usuarios desde la API", true);
+        return;
+      }
+      $("kpiTotal").textContent = users.length;
+      $("kpiPaid").textContent = users.filter(u => (Number(u.days) || 0) > 0).length;
+      $("kpiFree").textContent = users.filter(u => (Number(u.days) || 0) === 0 && (Number(u.credits) || 0) === 0).length;
+      $("kpiExpired").textContent = users.filter(u => (Number(u.days) || 0) === 0).length;
+      render();
+    }
+
+    function render() {
+      const q = $("searchUser").value.trim().toLowerCase();
+      const ver = $("filterVersion").value;
+      const st = $("filterStatus").value;
+      const filtered = users.filter(u => {
+        const paid = (Number(u.days) || 0) > 0;
+        if (ver === "pago" && !paid) return false;
+        if (ver === "gratis" && paid) return false;
+        if (st === "activo" && !paid) return false;
+        if (st === "vencido" && paid) return false;
+        if (!q) return true;
+        return String(u.telegramId).toLowerCase().includes(q) || String(u.username || "").toLowerCase().includes(q);
+      });
+
+      const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+      if (page > totalPages) page = totalPages;
+      const start = (page - 1) * pageSize;
+      const slice = filtered.slice(start, start + pageSize);
+
+      $("usersTbody").innerHTML = slice.length ? slice.map((u, i) => {
+        const paid = (Number(u.days) || 0) > 0;
+        const uname = u.username ? "@" + u.username.replace(/^@/, "") : "—";
+        return `<tr>
+          <td>${start + i + 1}</td>
+          <td class="mono">${esc(u.telegramId)}</td>
+          <td>${esc(uname)}</td>
+          <td><span class="pill-ver ${paid ? "ver-pago" : "ver-gratis"}">${paid ? "♛ Pago" : "👤 Gratis"}</span></td>
+          <td><strong>${Number(u.days) || 0}</strong></td>
+          <td>${Number(u.credits) || 0}</td>
+          <td><span class="pill-status ${paid ? "st-activo" : "st-vencido"}">${paid ? "Activo" : "Vencido"}</span></td>
+          <td class="mono">${esc(fmtDate(u.createdAt))}</td>
+          <td><button type="button" class="btn-edit-row" data-edit="${esc(u.telegramId)}">✎ Editar</button></td>
+        </tr>`;
+      }).join("") : `<tr><td colspan="9" style="text-align:center; padding:22px; color:var(--text-muted);">No hay usuarios registrados en la base de datos.</td></tr>`;
+
+      $("usersSummary").textContent = `Mostrando ${slice.length} de ${filtered.length} usuarios`;
+      renderPagination($("usersPag"), page, totalPages, (p) => { page = p; render(); });
+    }
+
+    $("searchUser").addEventListener("input", () => { page = 1; render(); });
+    $("filterVersion").addEventListener("change", () => { page = 1; render(); });
+    $("filterStatus").addEventListener("change", () => { page = 1; render(); });
+
+    $("btnNewUser").addEventListener("click", () => {
+      $("userModalTitle").textContent = "Registrar Nuevo Usuario";
+      $("fTelegramId").value = ""; $("fTelegramId").readOnly = false;
+      $("fUsername").value = ""; $("fDays").value = 30; $("fCredits").value = 0;
+      $("userModal").classList.add("open");
+    });
+
+    $("usersTbody").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-edit]");
+      if (!btn) return;
+      const u = users.find(x => String(x.telegramId) === btn.dataset.edit);
+      if (!u) return;
+      $("userModalTitle").textContent = "Editar Usuario · " + u.telegramId;
+      $("fTelegramId").value = u.telegramId; $("fTelegramId").readOnly = true;
+      $("fUsername").value = (u.username || "").replace(/^@/, "");
+      $("fDays").value = Number(u.days) || 0;
+      $("fCredits").value = Number(u.credits) || 0;
+      $("userModal").classList.add("open");
+    });
+
+    ["btnCloseModal", "btnCancelModal"].forEach(id => $(id).addEventListener("click", () => $("userModal").classList.remove("open")));
+    document.querySelectorAll("[data-add-days]").forEach(b => b.addEventListener("click", () => { $("fDays").value = Number($("fDays").value || 0) + Number(b.dataset.addDays); }));
+    document.querySelectorAll("[data-set-days]").forEach(b => b.addEventListener("click", () => { $("fDays").value = Number(b.dataset.setDays); }));
+    document.querySelectorAll("[data-add-cred]").forEach(b => b.addEventListener("click", () => { $("fCredits").value = Number($("fCredits").value || 0) + Number(b.dataset.addCred); }));
+
+    $("userForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = {
+        telegramId: $("fTelegramId").value.trim(),
+        username: $("fUsername").value.trim().replace(/^@/, ""),
+        days: Number($("fDays").value),
+        credits: Number($("fCredits").value)
+      };
+      try {
+        await apiFetch("/api/add_user", { method: "POST", body: JSON.stringify(payload) });
+        await loadUsers();
+        $("userModal").classList.remove("open");
+        showToast("Usuario guardado en MongoDB");
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    loadUsers();
+  </script>
+</body>
+</html>

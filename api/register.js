@@ -12,31 +12,18 @@ export default async function handler(req, res) {
     if (!telegramId) {
       return res.status(400).json({ success: false, message: "telegramId es obligatorio" });
     }
-
     const db = await getDb();
     const users = db.collection("users");
     const now = new Date();
-
     await users.updateOne(
       { telegramId },
       {
-        $setOnInsert: {
-          telegramId,
-          credits: 0,
-          days: 0,
-          daysExpiresAt: null,
-          createdAt: now
-        },
-        $set: {
-          username,
-          updatedAt: now
-        }
+        $setOnInsert: { telegramId, credits: 0, days: 0, daysExpiresAt: null, createdAt: now },
+        $set: { username, updatedAt: now }
       },
       { upsert: true }
     );
-
     const user = await users.findOne({ telegramId });
-
     return res.status(200).json({
       success: true,
       message: "Usuario registrado o actualizado",

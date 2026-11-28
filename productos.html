@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#090712">
+  <title>Productos · LOS CHUCKYS DELTA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <div class="layout" id="appLayout">
+    <div class="main-wrap">
+      <main class="content">
+        <div class="page-header">
+          <div class="page-title-group">
+            <div class="page-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+            </div>
+            <div>
+              <h1>Productos y Licencias</h1>
+              <p>Catálogo gestionado desde /api/products en MongoDB</p>
+            </div>
+          </div>
+          <button type="button" class="btn-neon" id="btnNewProd">+ Agregar Producto</button>
+        </div>
+        <div class="neon-frame">
+          <div class="products-grid" id="productsGrid">
+            <div style="grid-column:1/-1; text-align:center; padding:24px; color:var(--text-muted);">Consultando /api/products...</div>
+          </div>
+        </div>
+
+        <div class="modal-bg" id="prodModal">
+          <div class="modal-card">
+            <div class="modal-head">
+              <h3 style="font-size:15px;">Nuevo Producto</h3>
+              <button type="button" class="icon-btn" id="btnCloseProd" style="width:32px; height:32px;">✕</button>
+            </div>
+            <form id="prodForm">
+              <div class="field"><label>Nombre del producto</label><input type="text" id="pName" required></div>
+              <div class="field"><label>Categoría</label><input type="text" id="pCat"></div>
+              <div class="field"><label>Costo en créditos</label><input type="number" id="pCred" min="0" inputmode="numeric" required></div>
+              <div class="field"><label>Duración / Vigencia</label><input type="text" id="pDur"></div>
+              <div class="field"><label>Descripción</label><input type="text" id="pDesc"></div>
+              <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+                <button type="button" class="btn-ghost" id="btnCancelProd">Cancelar</button>
+                <button type="submit" class="btn-neon">Guardar en MongoDB</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script type="module">
+    import { $, esc, showToast, apiFetch, initLayout, setConnectionStatus } from "/assets/shared.js";
+    initLayout("productos");
+
+    async function loadProducts() {
+      try {
+        const res = await apiFetch("/api/products");
+        const list = Array.isArray(res.products) ? res.products : [];
+        setConnectionStatus(true, "MongoDB Conectado");
+        $("productsGrid").innerHTML = list.length ? list.map(p => `
+          <div class="product-card">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                <span style="font-size:11px; color:var(--purple-bright); font-weight:700; text-transform:uppercase;">${esc(p.category || "Producto")}</span>
+                <button type="button" class="btn-edit-row" data-del="${esc(p.id)}" title="Eliminar">✕</button>
+              </div>
+              <h3>${esc(p.name)}</h3>
+              <p style="font-size:12px; color:var(--text-muted); margin-top:6px;">${esc(p.description || "")}</p>
+            </div>
+            <div class="product-meta">
+              <span>Vigencia: <strong>${esc(p.duration || "—")}</strong></span>
+              <span class="price-tag">${Number(p.credits) || 0} créditos</span>
+            </div>
+          </div>
+        `).join("") : `<div style="grid-column:1/-1; text-align:center; padding:26px; color:var(--text-muted);">No hay productos registrados en la base de datos.</div>`;
+      } catch (err) {
+        setConnectionStatus(false, "Error API");
+        $("productsGrid").innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:26px; color:#fb7185;">Error al consultar /api/products: ${esc(err.message)}</div>`;
+      }
+    }
+
+    $("btnNewProd").addEventListener("click", () => $("prodModal").classList.add("open"));
+    ["btnCloseProd", "btnCancelProd"].forEach(id => $(id).addEventListener("click", () => $("prodModal").classList.remove("open")));
+
+    $("prodForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = {
+        name: $("pName").value.trim(),
+        category: $("pCat").value.trim(),
+        credits: Number($("pCred").value),
+        duration: $("pDur").value.trim(),
+        description: $("pDesc").value.trim()
+      };
+      try {
+        await apiFetch("/api/products", { method: "POST", body: JSON.stringify(payload) });
+        await loadProducts();
+        $("prodModal").classList.remove("open");
+        $("prodForm").reset();
+        showToast("Producto guardado en MongoDB");
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    $("productsGrid").addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-del]");
+      if (!btn) return;
+      try {
+        await apiFetch("/api/products?id=" + encodeURIComponent(btn.dataset.del), { method: "DELETE" });
+        await loadProducts();
+        showToast("Producto eliminado");
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    loadProducts();
+  </script>
+</body>
+</html>

@@ -3,11 +3,9 @@ import { requireAdmin } from "../lib/auth.js";
 
 export default async function handler(req, res) {
   if (!requireAdmin(req, res)) return;
-
   try {
     const db = await getDb();
     const sales = db.collection("sales");
-
     if (req.method === "GET") {
       const data = await sales.find({}).sort({ createdAt: -1 }).limit(300).toArray();
       return res.status(200).json({
@@ -24,7 +22,6 @@ export default async function handler(req, res) {
         }))
       });
     }
-
     if (req.method === "POST") {
       const telegramId = String(req.body?.telegramId || "").trim();
       const username = String(req.body?.username || "").trim().replace(/^@/, "");
@@ -35,33 +32,14 @@ export default async function handler(req, res) {
         : String(rawProducts || "").split(",").map((p) => p.trim()).filter(Boolean);
       const creditsUsed = Number(req.body?.creditsUsed || 0);
       const creditsRemaining = Number(req.body?.creditsRemaining || 0);
-
       if (!telegramId || !email || products.length === 0) {
-        return res.status(400).json({
-          success: false,
-          message: "telegramId, email y products son obligatorios"
-        });
+        return res.status(400).json({ success: false, message: "telegramId, email y products son obligatorios" });
       }
-
       const now = new Date();
-      const doc = {
-        telegramId,
-        username,
-        email,
-        products,
-        creditsUsed,
-        creditsRemaining,
-        createdAt: now
-      };
-
+      const doc = { telegramId, username, email, products, creditsUsed, creditsRemaining, createdAt: now };
       const inserted = await sales.insertOne(doc);
-      return res.status(200).json({
-        success: true,
-        message: "Venta registrada correctamente",
-        sale: { id: String(inserted.insertedId), ...doc }
-      });
+      return res.status(200).json({ success: true, message: "Venta registrada", sale: { id: String(inserted.insertedId), ...doc } });
     }
-
     return res.status(405).json({ success: false, message: "Método no permitido" });
   } catch (error) {
     console.error("[sales]", error);

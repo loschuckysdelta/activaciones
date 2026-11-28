@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#090712">
+  <title>APIs · LOS CHUCKYS DELTA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <div class="layout" id="appLayout">
+    <div class="main-wrap">
+      <main class="content">
+        <div class="page-header">
+          <div class="page-title-group">
+            <div class="page-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            </div>
+            <div>
+              <h1>APIs REST & Consola en Vivo</h1>
+              <p>Conectadas directamente a MongoDB Atlas mediante variables de entorno en Vercel</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="api-split">
+          <div class="api-box">
+            <h2 style="font-size:15px; margin-bottom:10px;">Endpoints disponibles</h2>
+            <div id="apiList"></div>
+          </div>
+          <div class="api-box">
+            <h2 style="font-size:15px; margin-bottom:10px;">Probador en vivo</h2>
+            <div class="field"><label>Endpoint</label><select id="apiSel"></select></div>
+            <div class="field"><label>JSON / Parámetros</label><textarea id="apiBody" class="json-box" spellcheck="false"></textarea></div>
+            <div style="display:flex; gap:8px; margin-bottom:12px;">
+              <button type="button" class="btn-neon" id="btnSend">Ejecutar</button>
+              <button type="button" class="btn-ghost" id="btnFmt">Formatear JSON</button>
+            </div>
+            <div class="field"><label>Respuesta del servidor</label><pre id="apiOut" class="out-box">Listo para ejecutar.</pre></div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script type="module">
+    import { $, esc, showToast, apiFetch, initLayout, setConnectionStatus } from "/assets/shared.js";
+    initLayout("apis");
+    setConnectionStatus(true, "Endpoints Activos");
+
+    const ENDPOINTS = [
+      { key: "users", method: "GET", path: "/api/users", desc: "Lista los usuarios de MongoDB.", body: {} },
+      { key: "user", method: "GET", path: "/api/user", desc: "Consulta un usuario por id.", body: { id: "" } },
+      { key: "register", method: "POST", path: "/api/register", desc: "Registra o actualiza usuario.", body: { telegramId: "", username: "" } },
+      { key: "add_user", method: "POST", path: "/api/add_user", desc: "Guarda usuario con días y créditos.", body: { telegramId: "", username: "", credits: 0, days: 0 } },
+      { key: "add_credits", method: "POST", path: "/api/add_credits", desc: "Suma créditos.", body: { telegramId: "", amount: 0 } },
+      { key: "deduct_credits", method: "POST", path: "/api/deduct_credits", desc: "Descuenta créditos.", body: { telegramId: "", amount: 0 } },
+      { key: "add_days", method: "POST", path: "/api/add_days", desc: "Suma días.", body: { telegramId: "", amount: 0 } },
+      { key: "deduct_days", method: "POST", path: "/api/deduct_days", desc: "Descuenta días.", body: { telegramId: "", amount: 0 } },
+      { key: "increment", method: "POST", path: "/api/increment", desc: "Incrementa credits o days.", body: { telegramId: "", type: "credits", amount: 0 } },
+      { key: "set", method: "POST", path: "/api/set", desc: "Fija saldo exacto.", body: { telegramId: "", type: "days", amount: 0 } },
+      { key: "sales_get", method: "GET", path: "/api/sales", desc: "Lista historial de ventas.", body: {} },
+      { key: "sales_post", method: "POST", path: "/api/sales", desc: "Registra una venta.", body: { telegramId: "", username: "", email: "", products: [], creditsUsed: 0, creditsRemaining: 0 } },
+      { key: "products_get", method: "GET", path: "/api/products", desc: "Lista productos de MongoDB.", body: {} },
+      { key: "products_post", method: "POST", path: "/api/products", desc: "Crea un producto en MongoDB.", body: { name: "", category: "", credits: 0, duration: "", description: "" } }
+    ];
+
+    $("apiList").innerHTML = ENDPOINTS.map(ep => `
+      <div class="ep-card">
+        <div class="ep-top">
+          <div><span class="badge-m ${ep.method === "GET" ? "m-get" : "m-post"}">${ep.method}</span> <code class="mono" style="font-weight:700;">${esc(ep.path)}</code></div>
+          <button type="button" class="btn-ghost" style="min-height:30px; padding:4px 9px; font-size:11px;" data-pick="${ep.key}">Cargar</button>
+        </div>
+        <div style="font-size:12px; color:var(--text-muted);">${esc(ep.desc)}</div>
+      </div>
+    `).join("");
+
+    $("apiSel").innerHTML = ENDPOINTS.map(ep => `<option value="${ep.key}">${ep.method} · ${ep.path}</option>`).join("");
+
+    function pick(key) {
+      const ep = ENDPOINTS.find(x => x.key === key) || ENDPOINTS[0];
+      $("apiSel").value = ep.key;
+      $("apiBody").value = JSON.stringify(ep.body, null, 2);
+    }
+    $("apiList").querySelectorAll("[data-pick]").forEach(b => b.addEventListener("click", () => pick(b.dataset.pick)));
+    $("apiSel").addEventListener("change", () => pick($("apiSel").value));
+    pick("users");
+
+    $("btnFmt").addEventListener("click", () => {
+      try { $("apiBody").value = JSON.stringify(JSON.parse($("apiBody").value || "{}"), null, 2); }
+      catch { showToast("JSON inválido", true); }
+    });
+
+    $("btnSend").addEventListener("click", async () => {
+      const ep = ENDPOINTS.find(x => x.key === $("apiSel").value);
+      let parsed = {};
+      try { parsed = JSON.parse($("apiBody").value || "{}"); }
+      catch { $("apiOut").textContent = "JSON inválido"; return; }
+      let url = ep.path.split("?")[0];
+      const opts = { method: ep.method };
+      if (ep.method === "GET") {
+        const qs = new URLSearchParams(parsed).toString();
+        if (qs) url += "?" + qs;
+      } else opts.body = JSON.stringify(parsed);
+
+      $("apiOut").textContent = "Ejecutando...";
+      try { $("apiOut").textContent = JSON.stringify(await apiFetch(url, opts), null, 2); }
+      catch (err) { $("apiOut").textContent = JSON.stringify({ success: false, message: err.message }, null, 2); }
+    });
+  </script>
+</body>
+</html>
