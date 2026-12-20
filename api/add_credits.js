@@ -1,9 +1,8 @@
 import { syncUserDays } from "../lib/subscription.js";
 import { getDb } from "../lib/mongodb.js";
-import { requireAdmin } from "../lib/auth.js";
 
 export default async function handler(req, res) {
-  if (!requireAdmin(req, res)) return;
+  res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") return res.status(405).json({ success: false, message: "Método no permitido" });
   try {
     const telegramId = String(req.body?.telegramId || "").trim();

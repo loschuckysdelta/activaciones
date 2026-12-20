@@ -35,7 +35,6 @@ export function apiFetch(url, options = {}) {
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
-      if (response.status === 401 && url !== "/api/session") window.dispatchEvent(new Event("sessionexpired"));
       throw Object.assign(new Error(data.message || `Error HTTP ${response.status}`), { status: response.status });
     }
     return data;

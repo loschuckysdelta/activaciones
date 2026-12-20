@@ -60,7 +60,6 @@ h2, h3 { font-size: 1.08rem; }
 }
 .nav-link:hover { background: var(--raised); color: var(--text); }
 .nav-link[aria-current="page"] { color: var(--accent); background: var(--selected); border-color: var(--border); font-weight: 650; }
-.logout { margin-top: auto; }
 .topbar {
   position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 12px;
   min-height: 60px; padding: 0 clamp(14px, 3vw, 36px); background: var(--sidebar);
@@ -155,8 +154,6 @@ dialog::backdrop { background: #090c12b8; }
 .field input, .field select { width: 100%; }
 .quick-pills { margin-top: 6px; }
 .modal-actions { justify-content: flex-end; margin-top: 15px; }
-.login h1 { font-size: 1.65rem; margin: 14px 0 22px; }
-.login form button { width: 100%; }
 .toast {
   display: none; position: fixed; right: 14px; bottom: 14px; z-index: 9; max-width: calc(100% - 28px);
   background: var(--raised); border: 1px solid var(--border); border-left: 3px solid var(--good);

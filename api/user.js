@@ -1,9 +1,8 @@
 import { getDb } from "../lib/mongodb.js";
-import { requireAdmin } from "../lib/auth.js";
 import { syncUserDays } from "../lib/subscription.js";
 
 export default async function handler(req, res) {
-  if (!requireAdmin(req, res)) return;
+  res.setHeader("Cache-Control", "no-store");
   if (req.method !== "GET") {
     return res.status(405).json({ success: false, message: "Método no permitido" });
   }

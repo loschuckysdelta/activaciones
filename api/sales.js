@@ -1,9 +1,8 @@
 import { pageNumber, searchRegex } from "../lib/query.js";
 import { getDb } from "../lib/mongodb.js";
-import { requireAdmin } from "../lib/auth.js";
 
 export default async function handler(req, res) {
-  if (!requireAdmin(req, res)) return;
+  res.setHeader("Cache-Control", "no-store");
   try {
     const db = await getDb();
     const sales = db.collection("sales");

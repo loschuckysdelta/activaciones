@@ -1,4 +1,4 @@
-import { $, apiFetch, showToast, withSubmit } from "/assets/shared.js";
+import { $, apiFetch, showToast } from "/assets/shared.js";
 
 const brand = "Panel de Bot de Activaciones";
 const routes = {
@@ -14,7 +14,6 @@ const mainWrap = root.querySelector(".main-wrap");
 const initial = root.querySelector("main");
 const views = new Map([[initial.dataset.view, { main: initial }]]);
 let active = initial.dataset.view;
-let authenticated = false;
 let navigation = 0;
 let healthPending;
 let refreshing;
@@ -26,7 +25,6 @@ root.insertAdjacentHTML("afterbegin", `
     <nav class="nav-list" aria-label="Navegación principal">
       ${Object.entries(routes).map(([key, [label, url, path]]) => `<a class="nav-link" data-route="${key}" href="${url}">${icon(path)}${label}</a>`).join("")}
     </nav>
-    <button id="logout" class="nav-link logout" type="button">${icon('<path d="M10 4H4v16h6m-1-8h12m-4-4 4 4-4 4"/>')}Cerrar sesión</button>
   </aside>`);
 mainWrap.insertAdjacentHTML("afterbegin", `
   <header class="topbar">
@@ -38,14 +36,6 @@ mainWrap.insertAdjacentHTML("afterbegin", `
     </div>
   </header>`);
 document.body.insertAdjacentHTML("beforeend", `
-  <dialog id="login" class="modal-card login">
-    <span class="brand-mark">${mark}</span>
-    <h1>${brand}</h1>
-    <form id="loginForm">
-      <div class="field"><label for="password">Contraseña de administrador</label><input id="password" type="password" autocomplete="current-password" required></div>
-      <button class="btn-neon" type="submit">Iniciar sesión</button>
-    </form>
-  </dialog>
   <div class="toast" id="toast" role="status"></div>`);
 
 function setMenu(open) {
@@ -68,21 +58,11 @@ function paintConnection(connected) {
   $("connection").setAttribute("aria-label", connected ? "MongoDB conectado" : "MongoDB desconectado");
 }
 function checkHealth() {
-  if (!authenticated || document.hidden || healthPending) return;
+  if (document.hidden || healthPending) return;
   healthPending = apiFetch("/api/health").then(
-    data => { if (authenticated) paintConnection(data.connected); },
+    data => paintConnection(data.connected),
     () => paintConnection(false)
   ).finally(() => { healthPending = undefined; });
-}
-
-function gate() {
-  root.querySelectorAll("dialog[open]").forEach(dialog => dialog.close());
-  authenticated = false;
-  navigation++;
-  root.hidden = true;
-  paintConnection(false);
-  if (!$("login").open) $("login").showModal();
-  document.title = `Iniciar sesión · ${brand}`;
 }
 
 function routeFor(path) {
@@ -95,7 +75,7 @@ function routeFor(path) {
 }
 
 function refreshView() {
-  if (!authenticated || document.hidden) return;
+  if (document.hidden) return;
   const view = views.get(active);
   if (view?.refresh && refreshing !== view) {
     refreshing = view;
@@ -106,7 +86,6 @@ function refreshView() {
 }
 
 async function navigate(key, push = false) {
-  if (!authenticated) return;
   const version = ++navigation;
   const [label, path] = routes[key];
   let view = views.get(key);
@@ -121,7 +100,7 @@ async function navigate(key, push = false) {
       view = { main };
     }
     const { mount } = await module;
-    if (version !== navigation || !authenticated) return;
+    if (version !== navigation) return;
     const previous = mainWrap.querySelector("main");
     if (previous !== view.main) {
       previous.querySelectorAll("dialog[open]").forEach(dialog => dialog.close());
@@ -151,14 +130,6 @@ async function navigate(key, push = false) {
   }
 }
 
-async function enter() {
-  authenticated = true;
-  $("login").close();
-  root.hidden = false;
-  await navigate(routeFor(location.pathname));
-  checkHealth();
-}
-
 root.addEventListener("click", event => {
   const link = event.target.closest("a[href]");
   if (!link || link.origin !== location.origin || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -166,28 +137,12 @@ root.addEventListener("click", event => {
   navigate(routeFor(link.pathname), true);
 });
 window.addEventListener("popstate", () => navigate(routeFor(location.pathname)));
-window.addEventListener("sessionexpired", gate);
-$("login").addEventListener("cancel", event => event.preventDefault());
-withSubmit($("loginForm"), async () => {
-  await apiFetch("/api/session", { method: "POST", body: JSON.stringify({ password: $("password").value }) });
-  $("loginForm").reset();
-  await enter();
-});
-$("logout").onclick = async () => {
-  try {
-    await apiFetch("/api/session", { method: "DELETE" });
-    location.reload();
-  } catch (error) { showToast(error.message, true); }
-};
-
 document.addEventListener("visibilitychange", () => { checkHealth(); refreshView(); });
 setInterval(checkHealth, 30_000);
 setInterval(() => {
   if (active === "usuarios" || active === "index") refreshView();
 }, 15_000);
 
-root.hidden = true;
-try {
-  if ((await apiFetch("/api/session")).authenticated) await enter();
-  else gate();
-} catch (error) { gate(); showToast(error.message, true); }
+root.hidden = false;
+await navigate(routeFor(location.pathname));
+checkHealth();

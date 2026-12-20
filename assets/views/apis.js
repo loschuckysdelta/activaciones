@@ -24,15 +24,12 @@ const endpoints = [
   ["POST", "/api/products", "Crea un producto mediante la API existente.", product, success({ product })],
   ["DELETE", "/api/products", "Elimina el producto indicado mediante la API existente.", { id: "<ObjectId>" }, success({ message: "Producto eliminado" })],
   ["GET", "/api/health", "Comprueba la conexión a MongoDB.", {}, { connected: true }],
-  ["GET", "/api/session", "Comprueba la sesión administrativa.", {}, { authenticated: true }],
-  ["POST", "/api/session", "Inicia la sesión administrativa y establece una cookie.", { password: "<contraseña>" }, success({})],
-  ["DELETE", "/api/session", "Cierra la sesión administrativa.", {}, success({})]
 ];
 
 export function mount(main) {
   const $ = id => main.querySelector("#" + id);
   const json = value => JSON.stringify(value, null, 2);
-  const canRun = (method, path) => path !== "/api/session" && !(method === "DELETE" && path === "/api/products");
+  const canRun = (method, path) => !(method === "DELETE" && path === "/api/products");
   $("apiList").innerHTML = endpoints.map(([method, path, description, body, example], index) => `
     <article class="ep-card">
       <div class="ep-top">

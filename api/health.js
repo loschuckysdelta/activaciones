@@ -1,8 +1,7 @@
 import { getDb } from "../lib/mongodb.js";
-import { requireAdmin } from "../lib/auth.js";
 
 export default async function handler(req, res) {
-  if (!requireAdmin(req, res)) return;
+  res.setHeader("Cache-Control", "no-store");
   if (req.method !== "GET") return res.status(405).json({ connected: false });
   try {
     await (await getDb()).command({ ping: 1 });

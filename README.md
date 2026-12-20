@@ -1,6 +1,6 @@
 # Panel de Bot de Activaciones
 
-Panel de administración de usuarios, saldos y ventas para el bot existente. Usa las colecciones `users`, `sales` y `products` de MongoDB. Los descuentos con clave de idempotencia se registran en `balance_deductions`. La navegación conserva la sesión y la interfaz de Productos se retiró. Su API y los productos registrados siguen disponibles.
+Panel de administración de usuarios, saldos y ventas para el bot existente. Usa las colecciones `users`, `sales` y `products` de MongoDB. Los descuentos con clave de idempotencia se registran en `balance_deductions`. La navegación entre secciones es dinámica. La interfaz de Productos se retiró. Su API y los productos registrados siguen disponibles.
 
 ## Configuración
 
@@ -10,11 +10,8 @@ Requiere Node.js 24.x. Vercel usa esa versión mayor según el campo `engines.no
 | --- | --- |
 | `MONGODB_URI` | Conexión a MongoDB. Los descuentos idempotentes requieren transacciones, disponibles en Atlas y conjuntos de réplicas. |
 | `MONGODB_DB` | Base de datos existente. Valor predeterminado `telegram_bot`. |
-| `PANEL_PASSWORD` | Contraseña administrativa aleatoria y exclusiva. La sesión vence después de ocho horas. |
-| `BOT_API_TOKEN` | Token aleatorio e independiente para el bot. Se envía como `Authorization: Bearer <token>`. |
-| `PANEL_ORIGIN` | Origen público exacto si un proxy cambia el encabezado Host. |
 
-Configura el token en el bot antes de activar el nuevo panel. Se conservan las rutas y el formato de las solicitudes existentes. Para reintentos de consumos, el bot debe reutilizar el mismo `Idempotency-Key` de la operación. Usa el gestor de secretos del despliegue y HTTPS. Si el panel es público, aplica límites de frecuencia a los intentos de inicio de sesión en el proxy o en Vercel.
+Solo `MONGODB_URI` es obligatoria. El panel y las APIs aceptan acceso directo. En un despliegue público, cualquiera con la URL podrá consultar usuarios y modificar saldos. Para reintentos de consumos, el bot puede reutilizar el mismo `Idempotency-Key` por operación.
 
 `npm run db:indexes` crea índices y comprueba IDs duplicados antes del índice único de Telegram. Ejecútalo antes de admitir tráfico. Si detecta duplicados, detiene la creación del índice y conserva todos los registros.
 

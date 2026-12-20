@@ -3,19 +3,18 @@ import { randomUUID } from "node:crypto";
 import { MongoClient } from "mongodb";
 
 // Ejecutar contra una base aislada y el servidor local configurado con esa misma base.
-const { MONGODB_URI, MONGODB_DB, BOT_API_TOKEN, PANEL_PASSWORD } = process.env;
+const { MONGODB_URI, MONGODB_DB } = process.env;
 assert.match(MONGODB_DB ?? "", /^(activaciones_qa|activaciones_test)(_[a-z0-9]+)?$/);
-for (const value of [MONGODB_URI, BOT_API_TOKEN, PANEL_PASSWORD]) assert.ok(value);
+assert.ok(MONGODB_URI);
 const base = process.env.TEST_URL || "http://127.0.0.1:3000";
 const client = new MongoClient(MONGODB_URI);
 const db = client.db(MONGODB_DB);
 const users = db.collection("users");
 const prefix = "qa-" + randomUUID().slice(0, 8);
 const telegramId = prefix + "-account";
-const bearer = { Authorization: "Bearer " + BOT_API_TOKEN };
 const DAY = 86_400_000;
 
-async function request(path, { method = "GET", body, headers = bearer } = {}, expected = 200) {
+async function request(path, { method = "GET", body, headers = {} } = {}, expected = 200) {
   const response = await fetch(base + "/api/" + path, {
     method, headers: { "Content-Type": "application/json", ...headers },
     body: body === undefined ? undefined : JSON.stringify(body)
@@ -25,17 +24,10 @@ async function request(path, { method = "GET", body, headers = bearer } = {}, ex
   assert.match(response.headers.get("cache-control"), /no-store/);
   return { json, response };
 }
-const post = (path, body, expected, headers = bearer) => request(path, { method: "POST", body, headers }, expected);
+const post = (path, body, expected, headers = {}) => request(path, { method: "POST", body, headers }, expected);
 try {
-  await request("users", { headers: {} }, 401);
+  await request("users");
   await request("health");
-  await post("session", { password: "incorrecta" }, 401, {});
-  const login = await post("session", { password: PANEL_PASSWORD }, 200, {});
-  assert.match(login.response.headers.get("set-cookie"), /HttpOnly; SameSite=Strict/);
-  const cookieHeaders = { Cookie: login.response.headers.get("set-cookie").split(";")[0] };
-  assert.equal((await request("session", { headers: cookieHeaders })).json.authenticated, true);
-  await post("register", { telegramId }, 401, { Origin: "https://example.com", ...cookieHeaders });
-  await request("session", { method: "DELETE", headers: cookieHeaders });
 
   await post("register", { telegramId, username: "@original" });
   await post("add_user", { telegramId, username: "ejemplo", credits: 20, days: 30 });
@@ -43,7 +35,7 @@ try {
   await post("increment", { telegramId, type: "credits", amount: 3 });
   assert.equal((await request("user?id=" + telegramId)).json.user.credits, 28);
   const key = randomUUID();
-  const headers = { ...bearer, "Idempotency-Key": key };
+  const headers = { "Idempotency-Key": key };
   await Promise.all(Array.from({ length: 8 }, () => post("deduct_credits", { telegramId, amount: 6 }, 200, headers)));
   await post("deduct_credits", { telegramId, amount: 7 }, 409, headers);
   assert.equal((await request("user?id=" + telegramId)).json.user.credits, 22);
@@ -51,7 +43,7 @@ try {
   await post("deduct_credits", { telegramId, amount: -1 }, 400);
   await post("set", { telegramId, type: "credits", amount: 1 });
   const requests = await Promise.all(Array.from({ length: 6 }, () => fetch(base + "/api/deduct_credits", {
-    method: "POST", headers: { ...bearer, "Content-Type": "application/json" },
+    method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ telegramId, amount: 1 })
   })));
   assert.deepEqual(requests.map(item => item.status).sort(), [200, 409, 409, 409, 409, 409]);
@@ -59,12 +51,12 @@ try {
 
   await post("add_days", { telegramId, amount: 2 });
   await post("increment", { telegramId, type: "days", amount: 1 });
-  const dayKey = { ...bearer, "Idempotency-Key": randomUUID() };
+  const dayKey = { "Idempotency-Key": randomUUID() };
   await Promise.all(Array.from({ length: 5 }, () => post("deduct_days", { telegramId, amount: 2 }, 200, dayKey)));
   assert.equal((await request("user?id=" + telegramId)).json.user.days, 31);
   await post("set", { telegramId, type: "days", amount: 1 });
   const dayResults = await Promise.all(Array.from({ length: 4 }, () => fetch(base + "/api/deduct_days", {
-    method: "POST", headers: { ...bearer, "Content-Type": "application/json" },
+    method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ telegramId, amount: 1 })
   })));
   assert.deepEqual(dayResults.map(item => item.status).sort(), [200, 409, 409, 409]);
@@ -113,7 +105,7 @@ try {
   await request("products?id=" + product.id, { method: "DELETE" });
   assert.equal((await request("sales?page=1&product=" + prefix)).json.total, 1);
   await request("add_days", {}, 405);
-  console.log("OK: contratos, autenticación, salud, concurrencia, idempotencia, vencimientos, filtros, paginación e historial.");
+  console.log("OK: contratos, acceso directo, salud, concurrencia, idempotencia, vencimientos, filtros, paginación e historial.");
 } finally {
   await client.close();
 }

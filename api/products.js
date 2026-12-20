@@ -1,9 +1,8 @@
 import { getDb } from "../lib/mongodb.js";
-import { requireAdmin } from "../lib/auth.js";
 import { ObjectId } from "mongodb";
 
 export default async function handler(req, res) {
-  if (!requireAdmin(req, res)) return;
+  res.setHeader("Cache-Control", "no-store");
   try {
     const db = await getDb();
     const products = db.collection("products");
