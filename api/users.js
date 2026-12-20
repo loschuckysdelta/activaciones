@@ -1,3 +1,4 @@
+import health from "../lib/health.js";
 import { pageNumber, searchRegex } from "../lib/query.js";
 import { getDb } from "../lib/mongodb.js";
 import { daysExpression, effectiveExpiry, expiryExpression, numeric } from "../lib/subscription.js";
@@ -11,6 +12,7 @@ const categories = ["total", "paid", "free", "expired", "credits", "days"];
 const sortFields = ["updatedAt", "createdAt", "telegramId", "days", "credits"];
 
 export default async function handler(req, res) {
+  if (req.query?.health === "1") return health(req, res);
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "GET") return res.status(405).json({ success: false, message: "Método no permitido" });
   try {

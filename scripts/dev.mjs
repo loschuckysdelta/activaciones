@@ -15,6 +15,10 @@ function json(res, status, body) {
 createServer(async (req, res) => {
   try {
     const url = new URL(req.url, "http://localhost");
+    if (url.pathname === "/api/health") {
+      url.pathname = "/api/users";
+      url.searchParams.set("health", "1");
+    }
     const route = url.pathname.match(/^\/api\/([a-z_]+)$/);
     if (route) {
       let handler;
