@@ -1,3 +1,4 @@
+import { syncUserDays } from "../lib/subscription.js";
 import { getDb } from "../lib/mongodb.js";
 import { requireAdmin } from "../lib/auth.js";
 
@@ -15,15 +16,15 @@ export default async function handler(req, res) {
     const db = await getDb();
     const users = db.collection("users");
     const now = new Date();
-    await users.updateOne(
+    const updated = await users.findOneAndUpdate(
       { telegramId },
       {
         $setOnInsert: { telegramId, credits: 0, days: 0, daysExpiresAt: null, createdAt: now },
         $set: { username, updatedAt: now }
       },
-      { upsert: true }
+      { upsert: true, returnDocument: "after" }
     );
-    const user = await users.findOne({ telegramId });
+    const user = await syncUserDays(users, updated, now);
     return res.status(200).json({
       success: true,
       message: "Usuario registrado o actualizado",
@@ -36,7 +37,7 @@ export default async function handler(req, res) {
       }
     });
   } catch (error) {
-    console.error("[register]", error);
+    console.error("[register]", error.name, error.code);
     return res.status(500).json({ success: false, message: "Error interno del servidor" });
   }
 }

@@ -45,7 +45,7 @@ export default async function handler(req, res) {
 
     return res.status(405).json({ success: false, message: "Método no permitido" });
   } catch (error) {
-    console.error("[products]", error);
+    console.error("[products]", error.name, error.code);
     return res.status(500).json({ success: false, message: "Error interno del servidor" });
   }
 }

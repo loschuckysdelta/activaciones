@@ -32,7 +32,7 @@ export default async function handler(req, res) {
       }
     });
   } catch (error) {
-    console.error("[user]", error);
+    console.error("[user]", error.name, error.code);
     return res.status(500).json({ success: false, message: "Error interno del servidor" });
   }
 }
