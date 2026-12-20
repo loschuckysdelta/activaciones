@@ -4,7 +4,7 @@ Panel de administración de usuarios, saldos y ventas para el bot existente. Usa
 
 ## Configuración
 
-Requiere Node.js 22 o superior. En local, copia `.env.example` a `.env` y ejecuta `npm ci`, `npm run db:indexes` y `npm run dev`. El servidor local usa `http://127.0.0.1:3000` y admite las variables `HOST` y `PORT`. En Vercel, conserva las funciones del directorio `api` y define las variables en el entorno del proyecto.
+Requiere Node.js 24.x. Vercel usa esa versión mayor según el campo `engines.node`. En local, copia `.env.example` a `.env` y ejecuta `npm ci`, `npm run db:indexes` y `npm run dev`. El servidor local usa `http://127.0.0.1:3000` y admite las variables `HOST` y `PORT`. En Vercel, conserva las funciones del directorio `api` y define las variables en el entorno del proyecto.
 
 | Variable | Uso |
 | --- | --- |
